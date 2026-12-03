@@ -3690,6 +3690,56 @@ async function captureReceiptCanvas(itemData) {
   const exportOverride = document.createElement('style');
   exportOverride.textContent = `
     html, body { opacity: 1 !important; filter: none !important; }
+
+    /* Match the established APAA receipt reference: use the academy logo
+       watermark only (not oversized decorative text) and keep it subtle. */
+    .sheet .form-grid::before,
+    .sheet .form-grid::after {
+      content: none !important;
+      display: none !important;
+    }
+    .sheet .export-apaa-watermark {
+      left: 50% !important;
+      top: 54% !important;
+      width: 430px !important;
+      height: 255px !important;
+      opacity: .045 !important;
+      z-index: 0 !important;
+    }
+    .sheet .export-apaa-watermark img {
+      object-fit: contain !important;
+      filter: grayscale(1) !important;
+      opacity: 1 !important;
+    }
+    .sheet .form-grid > .panel {
+      z-index: 2 !important;
+      background: rgba(255,255,255,.96) !important;
+    }
+    .sheet .panel .field label::after {
+      right: 0 !important;
+    }
+    .sheet .panel .field {
+      grid-template-columns: minmax(0,35%) minmax(0,65%) !important;
+    }
+    .sheet .panel .field .words,
+    .sheet .panel .field #amountWords {
+      display: block !important;
+      text-align: left !important;
+      padding-left: 18px !important;
+      color: #172f50 !important;
+      font-size: 21px !important;
+      font-weight: 600 !important;
+    }
+    .sheet .panel .field .words::before,
+    .sheet .panel .field #amountWords::before {
+      content: none !important;
+    }
+    .sheet .receipt-title-block {
+      margin-top: 8px !important;
+    }
+    .sheet .receipt-meta-row {
+      margin-top: 12px !important;
+    }
     .sheet, .sheet * { opacity: 1 !important; visibility: visible !important; filter: none !important; }
     .sheet { background: #fff !important; color: #172f50 !important; }
     .sheet::before { content: none !important; display: none !important; background: none !important; }
