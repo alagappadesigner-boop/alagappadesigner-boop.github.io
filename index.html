@@ -3235,20 +3235,37 @@ function validateReceipt() {
 }
 
 function receiptData(normalizedPhone) {
+  const selectedText = id => {
+    const control = el(id);
+    if (!control) return '';
+    const option = control.options?.[control.selectedIndex];
+    return String(option?.value ? option.textContent : '').trim();
+  };
+  const amountRaw = String(el('amount')?.value || '').trim().replace(/,/g, '');
+  const amountNumber = Number(amountRaw);
+  const amountWords = Number.isFinite(amountNumber) && amountNumber > 0
+    ? numberWords(Math.floor(amountNumber)) + ' Rupees' +
+      (Math.round((amountNumber - Math.floor(amountNumber)) * 100)
+        ? ' and ' + numberWords(Math.round((amountNumber - Math.floor(amountNumber)) * 100)) + ' Paise'
+        : '') + ' Only'
+    : 'Amount in words will appear here';
+
   return {
-    receiptNo: el('receiptNo').textContent,
-    studentName: el('student').value.trim(),
-    phone: normalizedPhone,
-    course: el('course').value,
-    academicYear: el('year').value,
-    amount: el('amount').value,
-    amountInWords: el('amountWords').textContent,
-    paymentDate: formatDateForDisplay(el('date').value),
-    paymentMode: el('modeInput').value,
-    transactionId: el('txn').value.trim() || 'N/A',
-    installmentStage: el('installment').value,
-    remarks: (el('remarksInput')?.value || '').trim() || 'No Remarks',
-    savedAt: formatLiveGeneratedTime(new Date())
+    receiptNo: String(el('receiptNo')?.textContent || '').trim(),
+    studentName: String(el('student')?.value || '').trim(),
+    phone: String(normalizedPhone || '').trim(),
+    course: selectedText('course'),
+    academicYear: selectedText('year'),
+    amount: amountRaw,
+    amountWords,
+    amountInWords: amountWords,
+    paymentDate: String(el('dateDisplay')?.value || formatDateForDisplay(el('date')?.value || '')).trim(),
+    paymentMode: selectedText('modeInput'),
+    transactionId: String(el('txn')?.value || '').trim() || 'N/A',
+    installmentStage: selectedText('installment'),
+    remarks: String(el('remarksInput')?.value || '').trim() || 'No Remarks',
+    savedAt: formatLiveGeneratedTime(new Date()),
+    _source: 'live-form'
   };
 }
 
@@ -3323,6 +3340,8 @@ function buildReceiptExportFilename(itemData, extension) {
 }
 
 async function captureReceiptCanvas(itemData) {
+  // Allow the latest synchronous preview changes to be committed before cloning.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   if (typeof window.html2canvas !== 'function') {
     throw new Error('Image export library is not available. Please refresh the page and try again.');
   }
@@ -3362,8 +3381,8 @@ async function captureReceiptCanvas(itemData) {
   if (amountWordsNode) {
     const rawAmount = String(itemData.amount ?? '').replace(/[₹,\s]/g, '');
     const numericAmount = Number(rawAmount);
-    if (itemData.amountWords) {
-      amountWordsNode.textContent = itemData.amountWords;
+    if (itemData.amountWords || itemData.amountInWords) {
+      amountWordsNode.textContent = itemData.amountWords || itemData.amountInWords;
     } else if (Number.isFinite(numericAmount) && numericAmount > 0 && typeof numberWords === 'function') {
       const rupees = Math.floor(numericAmount);
       const paise = Math.round((numericAmount - rupees) * 100);
@@ -3395,20 +3414,22 @@ async function captureReceiptCanvas(itemData) {
     } else if (control.classList.contains('date-picker-wrap')) {
       value = itemData.paymentDate || '';
     } else if (control.tagName === 'SELECT') {
-      value = itemData[
+      const snapshotKey =
         control.id === 'course' ? 'course' :
         control.id === 'year' ? 'academicYear' :
         control.id === 'modeInput' ? 'paymentMode' :
-        control.id === 'installment' ? 'installmentStage' : ''
-      ] || control.options[control.selectedIndex]?.text || '—';
+        control.id === 'installment' ? 'installmentStage' : '';
+      value = snapshotKey && Object.prototype.hasOwnProperty.call(itemData, snapshotKey)
+        ? itemData[snapshotKey]
+        : (control.options[control.selectedIndex]?.text || '—');
     } else if (control.id === 'amount') {
-      value = itemData.amount || '';
+      value = Object.prototype.hasOwnProperty.call(itemData, 'amount') ? itemData.amount : '';
     } else if (control.id === 'student') {
-      value = itemData.studentName || '';
+      value = Object.prototype.hasOwnProperty.call(itemData, 'studentName') ? itemData.studentName : '';
     } else if (control.id === 'phone') {
-      value = itemData.phone || '';
+      value = Object.prototype.hasOwnProperty.call(itemData, 'phone') ? itemData.phone : '';
     } else if (control.id === 'txn') {
-      value = itemData.transactionId || '';
+      value = Object.prototype.hasOwnProperty.call(itemData, 'transactionId') ? itemData.transactionId : '';
     } else {
       value = control.value || '';
     }
@@ -3800,7 +3821,37 @@ function triggerBlobDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+function syncLiveReceiptPreview() {
+  // Flush derived values from the current controls immediately before any export.
+  if (typeof updateWords === 'function') updateWords();
+  if (typeof handlePaymentModeChange === 'function') handlePaymentModeChange();
+
+  const visibleDate = el('dateDisplay');
+  if (visibleDate && typeof handleTypedPaymentDate === 'function') {
+    handleTypedPaymentDate();
+  }
+
+  const dateValue = String(el('date')?.value || '').trim();
+  if (el('displayDate')) {
+    el('displayDate').textContent = dateValue ? formatDateForDisplay(dateValue) : '';
+  }
+  if (el('remarksContent')) {
+    el('remarksContent').textContent = String(el('remarksInput')?.value || '').trim() || 'No Remarks';
+  }
+  if (el('genDateTime')) {
+    el('genDateTime').textContent = formatLiveGeneratedTime(new Date());
+  }
+
+  // Dispatch events for integrations/listeners that depend on normal form updates.
+  ['student','phone','course','year','amount','dateDisplay','modeInput','txn','installment','remarksInput']
+    .forEach(id => {
+      const node = el(id);
+      if (node) node.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+}
+
 function getValidatedCurrentReceiptData() {
+  syncLiveReceiptPreview();
   if (!validateReceipt()) return null;
   const normalizedPhone = validateAndNormalizePhone();
   if (!normalizedPhone) return null;
