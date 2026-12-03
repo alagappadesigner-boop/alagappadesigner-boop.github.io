@@ -3737,12 +3737,18 @@ async function captureReceiptCanvas(itemData) {
 }
 
 async function generateProfessionalPNG(itemData) {
-  // Download the original uploaded PNG byte-for-byte. Do not capture the DOM,
-  // receipt preview, or html2canvas output for this action.
-  const blob = getOriginalReceiptPNGBlob();
+  // Always render the current receipt fields. Never download the static sample image.
+  const canvas = await captureReceiptCanvas(itemData);
   const filename = buildReceiptExportFilename(itemData, 'png');
+  const blob = await new Promise((resolve, reject) => {
+    try {
+      canvas.toBlob(result => result ? resolve(result) : reject(new Error('Could not create the receipt PNG.')), 'image/png');
+    } catch (error) {
+      reject(error);
+    }
+  });
   triggerBlobDownload(blob, filename);
-  return { blob, filename };
+  return { blob, filename, canvas };
 }
 
 async function generateProfessionalPDF(itemData, options = {}) {
@@ -3750,11 +3756,12 @@ async function generateProfessionalPDF(itemData, options = {}) {
     throw new Error('PDF library could not be loaded. Please refresh the page and try again.');
   }
 
-  // Place the original PNG directly onto one A4 landscape page. This preserves
-  // the source image rather than exporting a faded DOM/canvas preview.
+  // Capture the current form values into the same receipt artwork used by PNG export.
+  const canvas = await captureReceiptCanvas(itemData);
   const { jsPDF } = window.jspdf;
+  const imageData = canvas.toDataURL('image/png', 1);
   const pdf = new jsPDF({
-    orientation: 'landscape',
+    orientation: canvas.width >= canvas.height ? 'landscape' : 'portrait',
     unit: 'mm',
     format: 'a4',
     compress: true,
@@ -3762,11 +3769,9 @@ async function generateProfessionalPDF(itemData, options = {}) {
   });
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
-  const sourceWidth = 2047;
-  const sourceHeight = 1447;
-  const ratio = Math.min(pageWidth / sourceWidth, pageHeight / sourceHeight);
-  const imageWidth = sourceWidth * ratio;
-  const imageHeight = sourceHeight * ratio;
+  const ratio = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+  const imageWidth = canvas.width * ratio;
+  const imageHeight = canvas.height * ratio;
   const x = (pageWidth - imageWidth) / 2;
   const y = (pageHeight - imageHeight) / 2;
 
@@ -3775,7 +3780,7 @@ async function generateProfessionalPDF(itemData, options = {}) {
     subject: `Fee receipt for ${itemData.studentName || 'student'}`,
     creator: 'Alagappa Performing Arts Academy'
   });
-  pdf.addImage(ORIGINAL_RECEIPT_IMAGE_DATA_URL, 'PNG', x, y, imageWidth, imageHeight, undefined, 'NONE');
+  pdf.addImage(imageData, 'PNG', x, y, imageWidth, imageHeight, undefined, 'FAST');
 
   const filename = buildReceiptExportFilename(itemData, 'pdf');
   const blob = pdf.output('blob');
@@ -4069,7 +4074,7 @@ function updateApaTransactionProgress(step) {
   const labels = [el('apaaTransactionStep1'), el('apaaTransactionStep2'), el('apaaTransactionStep3')];
   const states = [
     ['Saving transaction details', 'Saving transaction details to the student ledger…', 28],
-    ['Generating your receipt', 'Preparing your APAA fee receipt for download…', 68],
+    ['Generating your receipt', 'Rendering your receipt with the details you entered…', 68],
     ['Finalising receipt', 'Your receipt is ready. Finishing up…', 100]
   ];
   const current = Math.max(1, Math.min(3, step)) - 1;
@@ -5909,6 +5914,314 @@ if (el('remarksInput')) {
 }
 .date-picker-wrap #dateDisplay:not(.date-invalid):valid {
   border-color:#d8e1eb;
+}
+
+
+/* =========================================================
+   APAA PREMIUM FINANCE DASHBOARD — visual enhancement only
+   Existing analytics IDs, data logic and interactions retained.
+   ========================================================= */
+#apaaAnalyticsDashboard.apaa-analytics {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  margin:0 0 28px;
+  padding:clamp(20px,2.2vw,30px);
+  border:1px solid rgba(205,174,101,.34);
+  border-radius:22px;
+  background:
+    radial-gradient(circle at 92% 3%, rgba(215,181,99,.15), transparent 24%),
+    radial-gradient(circle at 0% 100%, rgba(26,76,120,.06), transparent 30%),
+    linear-gradient(145deg,#ffffff 0%,#fbfcfe 55%,#f6f8fb 100%);
+  box-shadow:0 18px 48px rgba(18,45,75,.085), inset 0 1px 0 rgba(255,255,255,.95);
+  animation:apaaPremiumDashIn .65s cubic-bezier(.2,.75,.25,1) both !important;
+}
+#apaaAnalyticsDashboard.apaa-analytics::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,#123b68 0%,#d3ad50 48%,#123b68 100%);
+}
+#apaaAnalyticsDashboard.apaa-analytics::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:250px;height:250px;
+  right:-115px;top:95px;
+  border:1px solid rgba(194,158,75,.10);
+  border-radius:50%;
+  box-shadow:0 0 0 18px rgba(194,158,75,.025),0 0 0 38px rgba(194,158,75,.018);
+  pointer-events:none;
+}
+#apaaAnalyticsDashboard .apaa-analytics-heading {
+  position:relative;
+  align-items:center;
+  margin-bottom:24px;
+  animation:apaaPremiumDashIn .55s ease both !important;
+}
+#apaaAnalyticsDashboard .apaa-section-kicker {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  color:#a47b22;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:2.1px;
+}
+#apaaAnalyticsDashboard .apaa-section-kicker::before {
+  content:"";
+  width:22px;height:2px;
+  border-radius:4px;
+  background:linear-gradient(90deg,#c69a36,#e8d59e);
+}
+#apaaAnalyticsDashboard .apaa-analytics-heading h2 {
+  color:#123b68;
+  font-size:clamp(24px,2.5vw,31px);
+  letter-spacing:-.45px;
+  text-shadow:0 2px 0 rgba(255,255,255,.9);
+}
+#apaaAnalyticsDashboard .apaa-analytics-heading p {
+  margin-top:7px;
+  color:#7d8da0;
+  font-size:12px;
+  line-height:1.6;
+}
+#apaaAnalyticsDashboard .apaa-dashboard-filter {
+  min-width:205px;
+  padding:11px 12px 12px;
+  border:1px solid #e7edf4;
+  border-radius:13px;
+  background:rgba(255,255,255,.78);
+  box-shadow:0 5px 16px rgba(18,59,104,.045);
+}
+#apaaAnalyticsDashboard .apaa-dashboard-filter label {
+  color:#71839a;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.3px;
+}
+#apaaAnalyticsDashboard .apaa-dashboard-filter select {
+  width:100%;
+  min-height:38px;
+  border:1px solid #dce5ef;
+  border-radius:9px;
+  background:linear-gradient(180deg,#fff,#f8fafc);
+  color:#173d66;
+  font-size:12px;
+  font-weight:800;
+  padding:0 12px;
+}
+#apaaAnalyticsDashboard .apaa-stat-grid {
+  gap:14px;
+  margin-bottom:17px;
+}
+#apaaAnalyticsDashboard .apaa-stat-card {
+  min-height:122px;
+  position:relative;
+  isolation:isolate;
+  padding:18px 19px 16px;
+  border:1px solid #e5ebf2;
+  border-radius:16px;
+  background:linear-gradient(150deg,#fff 0%,#fff 58%,#f8fafc 100%);
+  box-shadow:0 7px 20px rgba(19,55,91,.045),inset 0 1px 0 #fff;
+  animation:apaaPremiumDashIn .58s ease both !important;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease !important;
+}
+#apaaAnalyticsDashboard .apaa-stat-card::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  right:-24px;bottom:-40px;
+  width:112px;height:112px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(204,169,87,.12),rgba(204,169,87,0) 70%);
+  transition:transform .35s ease;
+}
+#apaaAnalyticsDashboard .apaa-stat-card:first-child {
+  border-color:rgba(198,154,54,.42);
+  background:linear-gradient(145deg,#fff 0%,#fffdf8 100%);
+}
+#apaaAnalyticsDashboard .apaa-stat-card:hover {
+  transform:translateY(-5px) perspective(700px) rotateX(2deg) !important;
+  border-color:rgba(196,154,53,.55);
+  box-shadow:0 16px 30px rgba(18,59,104,.11),0 3px 8px rgba(196,154,53,.08);
+}
+#apaaAnalyticsDashboard .apaa-stat-card:hover::before { transform:scale(1.25); }
+#apaaAnalyticsDashboard .apaa-stat-card span {
+  color:#77889c;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.15px;
+}
+#apaaAnalyticsDashboard .apaa-stat-card strong {
+  margin:11px 0 7px;
+  color:#153f6d;
+  font-size:clamp(22px,2.25vw,29px);
+  letter-spacing:-.6px;
+  font-variant-numeric:tabular-nums;
+}
+#apaaAnalyticsDashboard .apaa-stat-card small {
+  color:#9aa8b7;
+  font-size:9px;
+}
+#apaaAnalyticsDashboard .apaa-chart-grid {
+  gap:15px;
+  align-items:stretch;
+}
+#apaaAnalyticsDashboard .apaa-chart-card {
+  min-height:250px;
+  position:relative;
+  padding:20px 20px 18px;
+  overflow:hidden;
+  border:1px solid #e4ebf3;
+  border-radius:17px;
+  background:linear-gradient(150deg,#fff 0%,#fff 68%,#f8fafc 100%);
+  box-shadow:0 8px 22px rgba(18,59,104,.045);
+  animation:apaaPremiumDashIn .65s ease both !important;
+  transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease !important;
+}
+#apaaAnalyticsDashboard .apaa-chart-card:hover {
+  transform:translateY(-4px) !important;
+  border-color:rgba(196,154,53,.38);
+  box-shadow:0 16px 32px rgba(18,59,104,.085);
+}
+#apaaAnalyticsDashboard .apaa-chart-title {
+  margin-bottom:20px;
+}
+#apaaAnalyticsDashboard .apaa-chart-title h3 {
+  color:#153d66;
+  font-size:13px;
+  letter-spacing:.1px;
+}
+#apaaAnalyticsDashboard .apaa-chart-title p {
+  color:#91a0af;
+  font-size:10px;
+}
+#apaaAnalyticsDashboard .apaa-chart-mark {
+  width:34px;height:34px;
+  border:1px solid rgba(207,171,84,.22);
+  border-radius:11px;
+  background:linear-gradient(145deg,#fff9e9,#fff1cf);
+  color:#a67d24;
+  box-shadow:0 4px 10px rgba(180,140,47,.08);
+}
+#apaaAnalyticsDashboard .apaa-monthly-chart {
+  min-height:175px;
+  padding:12px 8px 0;
+  border-bottom:1px solid #edf1f5;
+}
+#apaaAnalyticsDashboard .apaa-month-column {
+  gap:9px;
+}
+#apaaAnalyticsDashboard .apaa-month-bar-wrap {
+  border-radius:9px 9px 4px 4px;
+  background:linear-gradient(180deg,#f5f7fa,#edf2f7);
+}
+#apaaAnalyticsDashboard .apaa-month-bar {
+  border-radius:9px 9px 4px 4px;
+  background:linear-gradient(180deg,#e3c36f 0%,#c49a36 28%,#1a4a77 100%);
+  box-shadow:0 4px 10px rgba(18,59,104,.13);
+  animation:apaaDashBar .85s cubic-bezier(.2,.7,.25,1) both !important;
+}
+#apaaAnalyticsDashboard .apaa-month-value {
+  color:#60758c;
+  font-size:9px;
+  font-weight:800;
+}
+#apaaAnalyticsDashboard .apaa-month-label {
+  color:#75869a;
+  font-size:9px;
+  font-weight:800;
+}
+#apaaAnalyticsDashboard .apaa-mode-chart {
+  gap:18px;
+  padding:5px 0;
+}
+#apaaAnalyticsDashboard .apaa-mode-row {
+  grid-template-columns:55px minmax(0,1fr) auto;
+  gap:11px;
+}
+#apaaAnalyticsDashboard .apaa-mode-name {
+  color:#51677f;
+  font-size:10px;
+  letter-spacing:.25px;
+}
+#apaaAnalyticsDashboard .apaa-mode-track {
+  height:10px;
+  border:1px solid #e8edf3;
+  background:#f0f3f7;
+  box-shadow:inset 0 1px 2px rgba(18,59,104,.04);
+}
+#apaaAnalyticsDashboard .apaa-mode-fill {
+  background:linear-gradient(90deg,#173f68 0%,#56758c 52%,#d0a640 100%);
+  box-shadow:0 2px 7px rgba(18,59,104,.16);
+}
+#apaaAnalyticsDashboard .apaa-mode-amount {
+  color:#526a83;
+  font-size:10px;
+  font-weight:800;
+}
+#apaaAnalyticsDashboard .apaa-chart-empty {
+  width:100%;
+  min-height:155px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:18px;
+  border:1px dashed #e3e9f0;
+  border-radius:12px;
+  background:linear-gradient(145deg,#fbfcfe,#fff);
+  color:#91a0af;
+  font-size:11px;
+  line-height:1.65;
+}
+#apaaAnalyticsDashboard .apaa-dashboard-footnote {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-top:16px;
+  padding-top:12px;
+  border-top:1px solid #edf1f5;
+  color:#8b9aab;
+  font-size:10px;
+}
+#apaaAnalyticsDashboard .apaa-dashboard-footnote::before {
+  content:"";
+  width:6px;height:6px;
+  flex:0 0 6px;
+  border-radius:50%;
+  background:#c7a24b;
+  box-shadow:0 0 0 3px rgba(199,162,75,.12);
+}
+@keyframes apaaPremiumDashIn {
+  from { opacity:0; transform:translateY(13px) scale(.992); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@media(max-width:760px) {
+  #apaaAnalyticsDashboard.apaa-analytics { padding:19px; border-radius:17px; }
+  #apaaAnalyticsDashboard .apaa-analytics-heading { flex-direction:column; align-items:stretch; }
+  #apaaAnalyticsDashboard .apaa-dashboard-filter { max-width:none; }
+  #apaaAnalyticsDashboard .apaa-chart-card { min-height:220px; }
+}
+@media(max-width:480px) {
+  #apaaAnalyticsDashboard .apaa-stat-grid { gap:9px; }
+  #apaaAnalyticsDashboard .apaa-stat-card { min-height:112px; padding:14px 13px; border-radius:13px; }
+  #apaaAnalyticsDashboard .apaa-stat-card strong { font-size:20px; }
+  #apaaAnalyticsDashboard .apaa-chart-card { padding:16px 14px; }
+  #apaaAnalyticsDashboard .apaa-mode-row { grid-template-columns:48px minmax(0,1fr) auto; gap:7px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #apaaAnalyticsDashboard.apaa-analytics,
+  #apaaAnalyticsDashboard .apaa-analytics-heading,
+  #apaaAnalyticsDashboard .apaa-stat-card,
+  #apaaAnalyticsDashboard .apaa-chart-card,
+  #apaaAnalyticsDashboard .apaa-month-bar {
+    animation:none !important;
+    transition:none !important;
+  }
 }
 
 </style>
