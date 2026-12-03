@@ -3235,37 +3235,20 @@ function validateReceipt() {
 }
 
 function receiptData(normalizedPhone) {
-  const selectedText = id => {
-    const control = el(id);
-    if (!control) return '';
-    const option = control.options?.[control.selectedIndex];
-    return String(option?.value ? option.textContent : '').trim();
-  };
-  const amountRaw = String(el('amount')?.value || '').trim().replace(/,/g, '');
-  const amountNumber = Number(amountRaw);
-  const amountWords = Number.isFinite(amountNumber) && amountNumber > 0
-    ? numberWords(Math.floor(amountNumber)) + ' Rupees' +
-      (Math.round((amountNumber - Math.floor(amountNumber)) * 100)
-        ? ' and ' + numberWords(Math.round((amountNumber - Math.floor(amountNumber)) * 100)) + ' Paise'
-        : '') + ' Only'
-    : 'Amount in words will appear here';
-
   return {
-    receiptNo: String(el('receiptNo')?.textContent || '').trim(),
-    studentName: String(el('student')?.value || '').trim(),
-    phone: String(normalizedPhone || '').trim(),
-    course: selectedText('course'),
-    academicYear: selectedText('year'),
-    amount: amountRaw,
-    amountWords,
-    amountInWords: amountWords,
-    paymentDate: String(el('dateDisplay')?.value || formatDateForDisplay(el('date')?.value || '')).trim(),
-    paymentMode: selectedText('modeInput'),
-    transactionId: String(el('txn')?.value || '').trim() || 'N/A',
-    installmentStage: selectedText('installment'),
-    remarks: String(el('remarksInput')?.value || '').trim() || 'No Remarks',
-    savedAt: formatLiveGeneratedTime(new Date()),
-    _source: 'live-form'
+    receiptNo: el('receiptNo').textContent,
+    studentName: el('student').value.trim(),
+    phone: normalizedPhone,
+    course: el('course').value,
+    academicYear: el('year').value,
+    amount: el('amount').value,
+    amountInWords: el('amountWords').textContent,
+    paymentDate: formatDateForDisplay(el('date').value),
+    paymentMode: el('modeInput').value,
+    transactionId: el('txn').value.trim() || 'N/A',
+    installmentStage: el('installment').value,
+    remarks: (el('remarksInput')?.value || '').trim() || 'No Remarks',
+    savedAt: formatLiveGeneratedTime(new Date())
   };
 }
 
@@ -3340,8 +3323,6 @@ function buildReceiptExportFilename(itemData, extension) {
 }
 
 async function captureReceiptCanvas(itemData) {
-  // Allow the latest synchronous preview changes to be committed before cloning.
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   if (typeof window.html2canvas !== 'function') {
     throw new Error('Image export library is not available. Please refresh the page and try again.');
   }
@@ -3381,8 +3362,8 @@ async function captureReceiptCanvas(itemData) {
   if (amountWordsNode) {
     const rawAmount = String(itemData.amount ?? '').replace(/[₹,\s]/g, '');
     const numericAmount = Number(rawAmount);
-    if (itemData.amountWords || itemData.amountInWords) {
-      amountWordsNode.textContent = itemData.amountWords || itemData.amountInWords;
+    if (itemData.amountWords) {
+      amountWordsNode.textContent = itemData.amountWords;
     } else if (Number.isFinite(numericAmount) && numericAmount > 0 && typeof numberWords === 'function') {
       const rupees = Math.floor(numericAmount);
       const paise = Math.round((numericAmount - rupees) * 100);
@@ -3414,22 +3395,20 @@ async function captureReceiptCanvas(itemData) {
     } else if (control.classList.contains('date-picker-wrap')) {
       value = itemData.paymentDate || '';
     } else if (control.tagName === 'SELECT') {
-      const snapshotKey =
+      value = itemData[
         control.id === 'course' ? 'course' :
         control.id === 'year' ? 'academicYear' :
         control.id === 'modeInput' ? 'paymentMode' :
-        control.id === 'installment' ? 'installmentStage' : '';
-      value = snapshotKey && Object.prototype.hasOwnProperty.call(itemData, snapshotKey)
-        ? itemData[snapshotKey]
-        : (control.options[control.selectedIndex]?.text || '—');
+        control.id === 'installment' ? 'installmentStage' : ''
+      ] || control.options[control.selectedIndex]?.text || '—';
     } else if (control.id === 'amount') {
-      value = Object.prototype.hasOwnProperty.call(itemData, 'amount') ? itemData.amount : '';
+      value = itemData.amount || '';
     } else if (control.id === 'student') {
-      value = Object.prototype.hasOwnProperty.call(itemData, 'studentName') ? itemData.studentName : '';
+      value = itemData.studentName || '';
     } else if (control.id === 'phone') {
-      value = Object.prototype.hasOwnProperty.call(itemData, 'phone') ? itemData.phone : '';
+      value = itemData.phone || '';
     } else if (control.id === 'txn') {
-      value = Object.prototype.hasOwnProperty.call(itemData, 'transactionId') ? itemData.transactionId : '';
+      value = itemData.transactionId || '';
     } else {
       value = control.value || '';
     }
@@ -3690,56 +3669,6 @@ async function captureReceiptCanvas(itemData) {
   const exportOverride = document.createElement('style');
   exportOverride.textContent = `
     html, body { opacity: 1 !important; filter: none !important; }
-
-    /* Match the established APAA receipt reference: use the academy logo
-       watermark only (not oversized decorative text) and keep it subtle. */
-    .sheet .form-grid::before,
-    .sheet .form-grid::after {
-      content: none !important;
-      display: none !important;
-    }
-    .sheet .export-apaa-watermark {
-      left: 50% !important;
-      top: 54% !important;
-      width: 430px !important;
-      height: 255px !important;
-      opacity: .045 !important;
-      z-index: 0 !important;
-    }
-    .sheet .export-apaa-watermark img {
-      object-fit: contain !important;
-      filter: grayscale(1) !important;
-      opacity: 1 !important;
-    }
-    .sheet .form-grid > .panel {
-      z-index: 2 !important;
-      background: rgba(255,255,255,.96) !important;
-    }
-    .sheet .panel .field label::after {
-      right: 0 !important;
-    }
-    .sheet .panel .field {
-      grid-template-columns: minmax(0,35%) minmax(0,65%) !important;
-    }
-    .sheet .panel .field .words,
-    .sheet .panel .field #amountWords {
-      display: block !important;
-      text-align: left !important;
-      padding-left: 18px !important;
-      color: #172f50 !important;
-      font-size: 21px !important;
-      font-weight: 600 !important;
-    }
-    .sheet .panel .field .words::before,
-    .sheet .panel .field #amountWords::before {
-      content: none !important;
-    }
-    .sheet .receipt-title-block {
-      margin-top: 8px !important;
-    }
-    .sheet .receipt-meta-row {
-      margin-top: 12px !important;
-    }
     .sheet, .sheet * { opacity: 1 !important; visibility: visible !important; filter: none !important; }
     .sheet { background: #fff !important; color: #172f50 !important; }
     .sheet::before { content: none !important; display: none !important; background: none !important; }
@@ -3871,37 +3800,7 @@ function triggerBlobDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-function syncLiveReceiptPreview() {
-  // Flush derived values from the current controls immediately before any export.
-  if (typeof updateWords === 'function') updateWords();
-  if (typeof handlePaymentModeChange === 'function') handlePaymentModeChange();
-
-  const visibleDate = el('dateDisplay');
-  if (visibleDate && typeof handleTypedPaymentDate === 'function') {
-    handleTypedPaymentDate();
-  }
-
-  const dateValue = String(el('date')?.value || '').trim();
-  if (el('displayDate')) {
-    el('displayDate').textContent = dateValue ? formatDateForDisplay(dateValue) : '';
-  }
-  if (el('remarksContent')) {
-    el('remarksContent').textContent = String(el('remarksInput')?.value || '').trim() || 'No Remarks';
-  }
-  if (el('genDateTime')) {
-    el('genDateTime').textContent = formatLiveGeneratedTime(new Date());
-  }
-
-  // Dispatch events for integrations/listeners that depend on normal form updates.
-  ['student','phone','course','year','amount','dateDisplay','modeInput','txn','installment','remarksInput']
-    .forEach(id => {
-      const node = el(id);
-      if (node) node.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-}
-
 function getValidatedCurrentReceiptData() {
-  syncLiveReceiptPreview();
   if (!validateReceipt()) return null;
   const normalizedPhone = validateAndNormalizePhone();
   if (!normalizedPhone) return null;
