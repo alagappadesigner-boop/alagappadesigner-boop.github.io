@@ -3275,7 +3275,7 @@ async function captureReceiptCanvas(itemData) {
   ].join(';');
 
   const clone = original.cloneNode(true);
-  clone.style.cssText += `;width:${exportWidth}px;max-width:none;margin:0;box-shadow:none;box-sizing:border-box;opacity:1!important;visibility:visible!important;filter:none!important;background:#fff!important;`;
+  clone.style.cssText += `;width:${exportWidth}px;min-width:${exportWidth}px;max-width:none;height:1447px;min-height:1447px;max-height:none;margin:0;box-shadow:none;box-sizing:border-box;transform:none!important;transform-origin:top left!important;zoom:1!important;scale:1!important;opacity:1!important;visibility:visible!important;filter:none!important;background:#fff!important;`;
 
   const setText = (id, value) => {
     const node = clone.querySelector(`#${id}`);
@@ -3394,6 +3394,10 @@ async function captureReceiptCanvas(itemData) {
       text-shadow: none !important;
     }
     .sheet {
+      transform: none !important;
+      transform-origin: top left !important;
+      zoom: 1 !important;
+      scale: 1 !important;
       width: ${exportWidth}px !important;
       min-height: 1447px !important;
       height: 1447px !important;
