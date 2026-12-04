@@ -3672,20 +3672,14 @@ async function captureReceiptCanvas(itemData) {
 }
 
 async function generateProfessionalPNG(itemData) {
-  // Capture the receipt layout after applying the current transaction values.
-  // The original sample artwork is intentionally not used for live receipts.
+  // Render the receipt from this transaction's live form data, not the embedded sample image.
   const canvas = await captureReceiptCanvas(itemData);
   if (!canvas || !canvas.width || !canvas.height) {
-    throw new Error('The receipt could not be rendered with the entered details.');
+    throw new Error('The receipt could not be rendered from the entered details.');
   }
-
   const blob = await new Promise((resolve, reject) => {
-    canvas.toBlob(result => {
-      if (result) resolve(result);
-      else reject(new Error('The receipt image could not be created.'));
-    }, 'image/png');
+    canvas.toBlob(result => result ? resolve(result) : reject(new Error('Could not create the receipt PNG.')), 'image/png');
   });
-
   const filename = buildReceiptExportFilename(itemData, 'png');
   triggerBlobDownload(blob, filename);
   return { blob, filename };
@@ -3696,11 +3690,10 @@ async function generateProfessionalPDF(itemData, options = {}) {
     throw new Error('PDF library could not be loaded. Please refresh the page and try again.');
   }
 
-  // Use the same live-value receipt rendering as the PNG workflow so the
-  // exported PDF always matches the values entered for this transaction.
+  // Use the same live transaction render as PNG so PDF and PNG show identical details.
   const canvas = await captureReceiptCanvas(itemData);
   if (!canvas || !canvas.width || !canvas.height) {
-    throw new Error('The receipt could not be rendered with the entered details.');
+    throw new Error('The receipt could not be rendered from the entered details.');
   }
 
   const { jsPDF } = window.jspdf;
@@ -3718,14 +3711,13 @@ async function generateProfessionalPDF(itemData, options = {}) {
   const imageHeight = canvas.height * ratio;
   const x = (pageWidth - imageWidth) / 2;
   const y = (pageHeight - imageHeight) / 2;
-  const receiptImage = canvas.toDataURL('image/png');
 
   pdf.setProperties({
     title: `APAA Fee Receipt - ${itemData.receiptNo || ''}`,
     subject: `Fee receipt for ${itemData.studentName || 'student'}`,
     creator: 'Alagappa Performing Arts Academy'
   });
-  pdf.addImage(receiptImage, 'PNG', x, y, imageWidth, imageHeight, undefined, 'NONE');
+  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', x, y, imageWidth, imageHeight, undefined, 'FAST');
 
   const filename = buildReceiptExportFilename(itemData, 'pdf');
   const blob = pdf.output('blob');
