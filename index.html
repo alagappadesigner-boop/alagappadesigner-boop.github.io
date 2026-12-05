@@ -3370,12 +3370,10 @@ async function captureReceiptCanvas(itemData) {
   ctx.fillStyle = '#ffffff';
   masks.forEach(([x1,y1,x2,y2]) => ctx.fillRect(x1,y1,x2-x1,y2-y1));
 
-  // Restore the very faint APAA watermark across the panel area after masking
-  // sample text, so there are no white patches in the watermark.
-  ctx.save();
-  ctx.globalAlpha = 0.055;
-  ctx.drawImage(image, 48, 28, 270, 155, 690, 520, 680, 410);
-  ctx.restore();
+  // Do not stamp a second oversized logo over the reference artwork.
+  // The supplied master image already contains the correctly positioned,
+  // low-opacity APAA watermark; retaining it avoids the doubled watermark
+  // visible behind the student and payment panels.
 
   const safe = value => String(value == null || String(value).trim() === '' ? '—' : value).trim();
   const drawFit = (text, x, baseline, maxWidth, options = {}) => {
