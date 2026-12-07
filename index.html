@@ -3248,18 +3248,26 @@ function validateReceipt() {
 }
 
 function receiptData(normalizedPhone) {
+  // Read every transaction field from the live form at the moment the
+  // receipt action is invoked. Do not use sample/default receipt content.
+  const paymentDateISO = el('date')?.value || '';
+  const paymentDate = formatDateForDisplay(paymentDateISO);
+  const receiptNumber = (el('receiptNo')?.textContent || '').trim();
+
   return {
-    receiptNo: el('receiptNo').textContent,
-    studentName: el('student').value.trim(),
-    phone: normalizedPhone,
-    course: el('course').value,
-    academicYear: el('year').value,
-    amount: el('amount').value,
-    amountInWords: el('amountWords').textContent,
-    paymentDate: formatDateForDisplay(el('date').value),
-    paymentMode: el('modeInput').value,
-    transactionId: el('txn').value.trim() || 'N/A',
-    installmentStage: el('installment').value,
+    receiptNo: receiptNumber,
+    receiptDate: paymentDate,
+    studentName: (el('student')?.value || '').trim(),
+    phone: normalizedPhone || '',
+    course: el('course')?.value || '',
+    academicYear: el('year')?.value || '',
+    amount: (el('amount')?.value || '').trim(),
+    amountInWords: el('amountWords')?.textContent || '',
+    paymentDate,
+    paymentDateISO,
+    paymentMode: el('modeInput')?.value || '',
+    transactionId: (el('txn')?.value || '').trim() || 'N/A',
+    installmentStage: el('installment')?.value || '',
     remarks: (el('remarksInput')?.value || '').trim() || 'No Remarks',
     savedAt: formatLiveGeneratedTime(new Date())
   };
@@ -3317,13 +3325,13 @@ function getOriginalReceiptPNGBlob() {
 function buildReceiptExportFilename(itemData, extension) {
   // Use the student's full first name and a consistent receipt identifier.
   // Example: manjo_2026_receipt_9368.pdf
-  const firstName = String(itemData.studentName || 'student')
+  const firstName = String(itemData.studentName ?? '')
     .trim()
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .split(/\s+/)[0]
     .toLowerCase()
-    .replace(/[^a-z0-9-]/g, '') || 'student';
+    .replace(/[^a-z0-9-]/g, '') || 'receipt';
 
   const receiptText = String(itemData.receiptNo || '');
   const receiptMatch = receiptText.match(/(20\d{2})\D*(\d+)$/);
@@ -3342,99 +3350,221 @@ async function captureReceiptCanvas(itemData) {
 
   const original = document.querySelector('.sheet');
   if (!original) throw new Error('The receipt layout could not be found.');
+  if (!itemData || typeof itemData !== 'object') {
+    throw new Error('Receipt details are missing. Please re-enter the payment details and try again.');
+  }
 
-  // Capture the real receipt sheet at its current on-screen dimensions.
-  // No export-only redesign CSS is applied, so the original receipt format remains intact.
+  // Create an isolated copy of the existing receipt artwork. Never capture
+  // the live form itself: it contains editable controls and may be mid-animation.
   const rect = original.getBoundingClientRect();
-  const exportWidth = Math.max(900, Math.round(rect.width));
+  const exportWidth = Math.max(1100, Math.round(rect.width));
   const host = document.createElement('div');
+  host.setAttribute('aria-hidden', 'true');
   host.style.cssText = [
     'position:fixed', 'left:-30000px', 'top:0', 'z-index:2147483647',
     'opacity:1', 'visibility:visible', 'pointer-events:none',
-    `width:${exportWidth}px`, 'background:#ffffff', 'overflow:visible'
+    `width:${exportWidth}px`, 'min-height:1px', 'background:#ffffff',
+    'overflow:visible', 'contain:layout style'
   ].join(';');
 
   const clone = original.cloneNode(true);
-  clone.style.width = `${exportWidth}px`;
-  clone.style.maxWidth = 'none';
-  clone.style.margin = '0';
-  clone.style.boxShadow = 'none';
-  clone.style.opacity = '1';
-  clone.style.visibility = 'visible';
+  clone.classList.remove('apaa-workspace-hidden');
+  clone.removeAttribute('hidden');
+  clone.classList.add('apaa-export-capture');
+  clone.style.cssText += `;display:block!important;width:${exportWidth}px;max-width:none;margin:0;box-shadow:none;opacity:1;visibility:visible;background:#fff;`;
 
-  const setText = (id, value) => {
-    const node = clone.querySelector(`#${id}`);
-    if (node) node.textContent = value == null ? '' : String(value);
+  const safeText = value => String(value == null ? '' : value);
+  const phone = safeText(itemData.phone);
+  const paymentDate = safeText(itemData.paymentDate || itemData.receiptDate);
+  const transaction = safeText(itemData.transactionId);
+  const amount = safeText(itemData.amount);
+  const amountWords = safeText(itemData.amountInWords || itemData.amountWords);
+  const receiptDate = safeText(itemData.receiptDate || paymentDate);
+
+  // Render the values as receipt text, not as form controls. This matches the
+  // clean receipt sheet and prevents html2canvas from capturing input borders,
+  // select arrows, placeholders, or a partially edited form.
+  const panels = clone.querySelectorAll('.form-grid .panel');
+  const panelRows = [
+    [
+      ['Student Name', itemData.studentName],
+      ['Phone Number', phone],
+      ['Course Registered', itemData.course],
+      ['Academic Year', itemData.academicYear]
+    ],
+    [
+      ['Amount Paid', amount ? `₹ ${amount}` : ''],
+      ['Amount in Words', amountWords],
+      ['Payment Date', paymentDate],
+      ['Payment Mode', itemData.paymentMode],
+      ['TXN / UPI ID', transaction === 'N/A' ? '' : transaction],
+      ['Installment Stage', itemData.installmentStage]
+    ]
+  ];
+
+  panels.forEach((panel, panelIndex) => {
+    const title = panel.querySelector('.panel-title');
+    const rows = panelRows[panelIndex] || [];
+    panel.querySelectorAll('.field').forEach(node => node.remove());
+    const rowFragment = document.createDocumentFragment();
+    rows.forEach(([labelText, value]) => {
+      const row = document.createElement('div');
+      row.className = 'field apaa-export-field';
+
+      const label = document.createElement('span');
+      label.className = 'apaa-export-label';
+      label.textContent = labelText;
+
+      const separator = document.createElement('span');
+      separator.className = 'apaa-export-separator';
+      separator.textContent = ':';
+
+      const output = document.createElement('span');
+      output.className = 'apaa-export-value';
+      output.textContent = safeText(value);
+
+      row.append(label, separator, output);
+      rowFragment.appendChild(row);
+    });
+    if (title && title.parentNode === panel) title.after(rowFragment);
+    else panel.appendChild(rowFragment);
+  });
+
+  const setText = (selector, value) => {
+    const node = clone.querySelector(selector);
+    if (node) node.textContent = safeText(value);
   };
-  const setValue = (id, value) => {
-    const node = clone.querySelector(`#${id}`);
-    if (node && 'value' in node) node.value = value == null ? '' : String(value);
-  };
+  setText('#receiptNo', itemData.receiptNo);
+  setText('#displayDate', receiptDate);
+  setText('#remarksContent', itemData.remarks || 'No Remarks');
+  setText('#genDateTime', itemData.savedAt);
 
-  setText('receiptNo', itemData.receiptNo || '');
-  setText('displayDate', itemData.receiptDate || itemData.paymentDate || '');
-  setText('remarksContent', itemData.remarks || 'No Remarks');
-  setText('genDateTime', itemData.savedAt || new Date().toLocaleString('en-IN'));
+  // Remove entry-only UI; retain all receipt artwork, notices, watermark,
+  // academy branding, QR/verification panel, signature and footer.
+  clone.querySelector('#feeForm')?.removeAttribute('onsubmit');
+  clone.querySelector('.remarks-entry')?.remove();
+  clone.querySelectorAll('button, input, select, textarea, .payment-calendar, .calendar-toggle').forEach(node => node.remove());
+  clone.querySelector('.developer-credit')?.remove();
 
-  // Retain the original form controls and styles, but populate them from this receipt.
-  setValue('student', itemData.studentName);
-  const phoneText = String(itemData.phone || '');
-  const phoneMatch = phoneText.match(/^(\+\d{1,3})\s*(.*)$/);
-  setValue('countryCode', phoneMatch ? phoneMatch[1] : '+91');
-  setValue('phone', phoneMatch ? phoneMatch[2] : phoneText);
-  setValue('course', itemData.course);
-  setValue('year', itemData.academicYear);
-  setValue('amount', itemData.amount);
-  setValue('date', itemData.paymentDateISO || itemData.paymentDate);
-  setValue('dateDisplay', itemData.paymentDate);
-  setValue('modeInput', itemData.paymentMode);
-  setValue('txn', itemData.transactionId);
-  setValue('installment', itemData.installmentStage);
-
-  const amountWordsNode = clone.querySelector('#amountWords');
-  if (amountWordsNode) {
-    const rawAmount = String(itemData.amount ?? '').replace(/[₹,\s]/g, '');
-    const numericAmount = Number(rawAmount);
-    if (itemData.amountInWords || itemData.amountWords) {
-      amountWordsNode.textContent = itemData.amountInWords || itemData.amountWords;
-    } else if (Number.isFinite(numericAmount) && numericAmount > 0 && typeof numberWords === 'function') {
-      const rupees = Math.floor(numericAmount);
-      const paise = Math.round((numericAmount - rupees) * 100);
-      amountWordsNode.textContent = numberWords(rupees) + ' Rupees' +
-        (paise ? ' and ' + numberWords(paise) + ' Paise' : '') + ' Only';
+  const exportStyle = document.createElement('style');
+  exportStyle.textContent = `
+    .apaa-export-capture, .apaa-export-capture * {
+      animation: none !important;
+      transition: none !important;
+      filter: none !important;
+      caret-color: transparent !important;
     }
-  }
-
-  const remarksEntry = clone.querySelector('.remarks-entry');
-  if (remarksEntry) remarksEntry.style.display = 'none';
-  const thankYou = clone.querySelector('.thank-you-footer');
-  if (thankYou) thankYou.style.display = 'block';
-  const developerCredit = clone.querySelector('.developer-credit');
-  if (developerCredit) developerCredit.style.display = 'none';
-  clone.querySelectorAll('button, .payment-calendar').forEach(node => node.remove());
+    .apaa-export-capture {
+      opacity: 1 !important;
+      visibility: visible !important;
+      background: #fff !important;
+      color: #26384d !important;
+    }
+    .apaa-export-capture .form-grid {
+      grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+      gap: 18px !important;
+    }
+    .apaa-export-capture .panel {
+      background: rgba(255,255,255,.94) !important;
+      opacity: 1 !important;
+      padding: 20px 22px !important;
+    }
+    .apaa-export-capture .field.apaa-export-field {
+      display: grid !important;
+      grid-template-columns: minmax(0,42%) 12px minmax(0,1fr) !important;
+      align-items: center !important;
+      gap: 8px !important;
+      min-height: 38px !important;
+      margin: 0 0 8px !important;
+      padding: 0 0 7px !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      opacity: 1 !important;
+    }
+    .apaa-export-capture .apaa-export-label {
+      display: block !important;
+      color: #596579 !important;
+      font: 500 15px/1.35 Arial,sans-serif !important;
+      white-space: normal !important;
+    }
+    .apaa-export-capture .apaa-export-separator {
+      display: block !important;
+      color: #243b53 !important;
+      font: 700 15px/1.35 Arial,sans-serif !important;
+      text-align: center !important;
+    }
+    .apaa-export-capture .apaa-export-value {
+      display: block !important;
+      min-width: 0 !important;
+      color: #172f50 !important;
+      font: 700 15px/1.4 Arial,sans-serif !important;
+      overflow-wrap: anywhere !important;
+      white-space: normal !important;
+    }
+    .apaa-export-capture .panel-title {
+      color: #123b68 !important;
+      opacity: 1 !important;
+    }
+    .apaa-export-capture .remarks-panel,
+    .apaa-export-capture .notice-box,
+    .apaa-export-capture .receipt-footer-area,
+    .apaa-export-capture .thank-you-footer {
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+    .apaa-export-capture .form-grid::after {
+      opacity: .075 !important;
+      mix-blend-mode: multiply !important;
+    }
+    .apaa-export-capture .thank-you-footer { display:block !important; }
+  `;
+  clone.prepend(exportStyle);
 
   host.appendChild(clone);
   document.body.appendChild(host);
 
   try {
+    // Wait for a stable layout and fonts before rasterising. The off-screen
+    // host is independent of the visible login/reveal/transition layers.
+    if (document.fonts?.ready) {
+      await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 2500))]);
+    }
+    await new Promise(resolve => requestAnimationFrame(() =>
+      requestAnimationFrame(resolve)
+    ));
+
     const images = Array.from(clone.querySelectorAll('img'));
     await Promise.all(images.map(img => {
       if (img.complete && img.naturalWidth) return Promise.resolve();
       return new Promise(resolve => {
-        img.onload = resolve;
-        img.onerror = resolve;
-        setTimeout(resolve, 3000);
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        setTimeout(done, 3000);
       });
     }));
-    if (document.fonts?.ready) {
-      await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 2000))]);
-    }
 
     return await window.html2canvas(clone, {
-      backgroundColor: '#ffffff', scale: 2, useCORS: true,
-      allowTaint: false, logging: false, width: exportWidth,
-      windowWidth: Math.max(exportWidth, window.innerWidth || exportWidth),
-      scrollX: 0, scrollY: 0
+      backgroundColor: '#ffffff',
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      logging: false,
+      width: exportWidth,
+      windowWidth: exportWidth,
+      scrollX: 0,
+      scrollY: 0,
+      onclone: clonedDocument => {
+        const exportRoot = clonedDocument.querySelector('.apaa-export-capture');
+        if (!exportRoot) return;
+        exportRoot.style.setProperty('opacity', '1', 'important');
+        exportRoot.style.setProperty('visibility', 'visible', 'important');
+        exportRoot.querySelectorAll('*').forEach(node => {
+          node.style.setProperty('animation', 'none', 'important');
+          node.style.setProperty('transition', 'none', 'important');
+          node.style.setProperty('filter', 'none', 'important');
+          node.style.setProperty('caret-color', 'transparent', 'important');
+        });
+      }
     });
   } finally {
     host.remove();
@@ -3480,7 +3610,7 @@ async function generateProfessionalPDF(itemData, options = {}) {
 
   pdf.setProperties({
     title: `APAA Fee Receipt - ${itemData.receiptNo || ''}`,
-    subject: `Fee receipt for ${itemData.studentName || 'student'}`,
+    subject: `Fee receipt for ${itemData.studentName ?? ''}`,
     creator: 'Alagappa Performing Arts Academy'
   });
   pdf.addImage(imageData, 'PNG', x, y, imageWidth, imageHeight, undefined, 'NONE');
@@ -4060,21 +4190,21 @@ function downloadExcel() {
 }
 
 function sendWhatsApp() {
-  const name = el('student').value.trim() || '[Student Name]';
-  const amt = el('amount').value.trim() || '0';
-  const rcpt = el('receiptNo').textContent;
-  const phone = el('phone').value.trim();
-  const countryCode = el('countryCode')?.value || '+91';
-  
+  const data = getValidatedCurrentReceiptData();
+  if (!data) return;
+
+  const name = data.studentName;
+  const amt = data.amount;
+  const rcpt = data.receiptNo;
+  const phoneDigits = String(data.phone || '').replace(/\D/g, '');
+
   const msg = `Dear ${name},\n\nThank you for your payment of ₹${amt} to Alagappa Performing Arts Academy.\nReceipt No: ${rcpt}\n\nRegards,\nAlagappa Performing Arts Academy`;
   const encoded = encodeURIComponent(msg);
-  
-  let cleanPhone = (countryCode + phone.replace(/\D/g, '')).replace(/\D/g, '');
-  
-  const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  const url = phoneDigits
+    ? `https://wa.me/${phoneDigits}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
   window.open(url, '_blank');
 }
-
 
 let paymentCalendarMonth = new Date();
 paymentCalendarMonth.setDate(1);
