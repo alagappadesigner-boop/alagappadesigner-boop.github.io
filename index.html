@@ -3446,6 +3446,23 @@ async function captureReceiptCanvas(itemData) {
   clone.querySelectorAll('button, input, select, textarea, .payment-calendar, .calendar-toggle').forEach(node => node.remove());
   clone.querySelector('.developer-credit')?.remove();
 
+  // Restore the APAA wordmark watermark from the academy logo itself.
+  // The old stylesheet used an Alagappa University circular seal image here;
+  // that is not the watermark shown in the supplied receipt reference.
+  const exportFormGrid = clone.querySelector('.form-grid');
+  const sourceAcademyLogo = original.querySelector('#logoLeftImg');
+  if (exportFormGrid && sourceAcademyLogo) {
+    const watermark = document.createElement('div');
+    watermark.className = 'apaa-export-watermark';
+    watermark.setAttribute('aria-hidden', 'true');
+    const watermarkLogo = document.createElement('img');
+    watermarkLogo.src = sourceAcademyLogo.currentSrc || sourceAcademyLogo.src;
+    watermarkLogo.alt = '';
+    watermarkLogo.crossOrigin = 'anonymous';
+    watermark.appendChild(watermarkLogo);
+    exportFormGrid.prepend(watermark);
+  }
+
   const exportStyle = document.createElement('style');
   exportStyle.textContent = `
     .apaa-export-capture, .apaa-export-capture * {
@@ -3517,13 +3534,45 @@ async function captureReceiptCanvas(itemData) {
       margin-bottom: 26px !important;
       align-items: stretch !important;
     }
+    /* The reference uses a large, angled APAA wordmark watermark,
+       not the Alagappa University circular seal in the original CSS. */
+    .apaa-export-capture .form-grid {
+      position: relative !important;
+      isolation: isolate !important;
+      overflow: visible !important;
+    }
+    .apaa-export-capture .form-grid::before,
     .apaa-export-capture .form-grid::after {
-      opacity: .025 !important;
-      background-size: min(30%, 330px) auto !important;
-      background-position: center center !important;
+      content: none !important;
+      display: none !important;
+      background-image: none !important;
+    }
+    .apaa-export-capture .apaa-export-watermark {
+      position: absolute !important;
+      inset: -8px 0 -30px !important;
+      z-index: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: visible !important;
+      pointer-events: none !important;
+      opacity: 1 !important;
+    }
+    .apaa-export-capture .apaa-export-watermark img {
+      display: block !important;
+      width: min(54%, 680px) !important;
+      height: auto !important;
+      max-width: none !important;
+      max-height: none !important;
+      object-fit: contain !important;
+      opacity: .065 !important;
+      transform: rotate(-11deg) !important;
+      filter: grayscale(1) !important;
       mix-blend-mode: multiply !important;
     }
     .apaa-export-capture .panel {
+      position: relative !important;
+      z-index: 1 !important;
       min-width: 0 !important;
       min-height: 310px !important;
       padding: 0 26px 16px !important;
