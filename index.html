@@ -1,4 +1,14 @@
 <!DOCTYPE html>
+<!--
+APAA CODE PRESERVATION REQUIREMENT
+The current APAA login page, animations, mouse-following eyes, receipt transition,
+dashboard, ledger and all existing functionality must remain exactly as they are.
+Do not remove, rewrite, rename, reorder, or modify existing HTML, CSS, JavaScript,
+login validation, receipt generation, saved records, dashboard, ledger, or data logic.
+For future enhancements, add isolated code only; do not alter existing implementation.
+The Admin Activity Log, Automatic Backup and Restore are additive features.
+-->
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -2186,6 +2196,35 @@ select option { font-size: 14px; color: #243b53; }
 .wrap.apaa-reveal + .ledger-section{animation:apaaContentReveal .5s .66s ease both}
 @media(prefers-reduced-motion:reduce){.wrap.apaa-reveal *{animation:none!important;transition:none!important}}
 
+
+/* APAA additive dashboard and animated login enhancements */
+.apaa-login-layout{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#f7f9fc 0%,#eef3f9 48%,#fffaf0 100%)}
+.apaa-login-layout::before,.apaa-login-layout::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px);opacity:.62}
+.apaa-login-layout::before{width:360px;height:360px;right:-110px;top:-120px;background:radial-gradient(circle,rgba(208,165,47,.28),rgba(208,165,47,0) 70%);animation:apaaLoginGlow 11s ease-in-out infinite alternate}
+.apaa-login-layout::after{width:420px;height:420px;left:-160px;bottom:-190px;background:radial-gradient(circle,rgba(18,59,104,.18),rgba(18,59,104,0) 70%);animation:apaaLoginGlow 14s ease-in-out infinite alternate-reverse}
+@keyframes apaaLoginGlow{from{transform:translate3d(-12px,-8px,0) scale(.92)}to{transform:translate3d(26px,20px,0) scale(1.12)}}
+.apaa-extra-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:14px 0}
+.apaa-extra-stat{background:linear-gradient(145deg,#fff,#f8fafc);border:1px solid #e4eaf1;border-radius:13px;padding:16px 17px;box-shadow:0 7px 20px rgba(18,59,104,.045)}
+.apaa-extra-stat span{display:block;color:#718096;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.apaa-extra-stat strong{display:block;color:#173b61;font-size:22px;font-weight:800;margin-top:7px;font-variant-numeric:tabular-nums}
+.apaa-extra-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:15px;margin-top:14px}
+.apaa-extra-panel{min-width:0;background:#fff;border:1px solid #e4eaf1;border-radius:13px;padding:17px;box-shadow:0 7px 20px rgba(18,59,104,.045)}
+.apaa-extra-panel h3{margin:0 0 13px;color:#173b61;font-size:14px}
+.apaa-course-row{display:grid;grid-template-columns:105px minmax(40px,1fr) auto;gap:9px;align-items:center;margin:11px 0;font-size:11px}
+.apaa-course-name{color:#5d6b7b;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apaa-course-track{height:8px;background:#edf1f5;border-radius:20px;overflow:hidden}
+.apaa-course-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#123b68,#d0a52f)}
+.apaa-course-value{color:#173b61;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apaa-recent-list{display:flex;flex-direction:column;gap:0}
+.apaa-recent-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f5}
+.apaa-recent-item:last-child{border-bottom:0}
+.apaa-recent-name{font-size:12px;font-weight:800;color:#263c54;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apaa-recent-meta{font-size:10px;color:#8290a0;margin-top:4px}
+.apaa-recent-amount{font-size:12px;font-weight:800;color:#245840;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.apaa-extra-stat-grid{grid-template-columns:1fr 1fr}.apaa-extra-grid{grid-template-columns:1fr}.apaa-extra-stat strong{font-size:19px}}
+@media(max-width:420px){.apaa-extra-stat-grid{grid-template-columns:1fr}.apaa-course-row{grid-template-columns:85px minmax(30px,1fr) auto}}
+@media(prefers-reduced-motion:reduce){.apaa-login-layout::before,.apaa-login-layout::after{animation:none}}
+
 </style>
 <style>
 /* Final footer visibility correction: verified badge and signature stay fully visible. */
@@ -2311,6 +2350,50 @@ select option { font-size: 14px; color: #243b53; }
 </style>
 
 
+
+<style id="apaa-login-transaction-motion">
+/* Login entrance and successful sign-in motion */
+#apaaLoginGate .apaa-login-layout { animation: apaaLoginEntrance .72s cubic-bezier(.2,.8,.2,1) both; }
+#apaaLoginGate .apaa-login-visual { animation: apaaLoginVisualIn .85s .08s ease both; }
+#apaaLoginGate .apaa-login-card { animation: apaaLoginFormIn .72s .18s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes apaaLoginEntrance { from { opacity:0; transform:translateY(22px) scale(.975); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes apaaLoginVisualIn { from { opacity:.65; } to { opacity:1; } }
+@keyframes apaaLoginFormIn { from { opacity:0; transform:translateX(25px); } to { opacity:1; transform:translateX(0); } }
+.apaa-login-submit.is-loading { pointer-events:none; opacity:.92; }
+.apaa-login-submit .apaa-login-spinner { display:inline-block; width:15px; height:15px; margin-right:9px; vertical-align:-3px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:apaaSpin .65s linear infinite; }
+#apaaLoginGate.is-leaving .apaa-login-layout { animation:apaaLoginExit .42s ease forwards; }
+@keyframes apaaLoginExit { to { opacity:0; transform:translateY(-12px) scale(.985); } }
+
+/* Receipt transaction progress */
+.apaa-transaction-overlay { position:fixed; inset:0; z-index:100001; display:grid; place-items:center; padding:18px; background:rgba(10,29,50,.48); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
+.apaa-transaction-overlay[hidden] { display:none !important; }
+.apaa-transaction-card { width:min(100%,440px); padding:32px 30px 26px; border:1px solid rgba(208,165,47,.3); border-radius:22px; background:linear-gradient(145deg,#fff 0%,#fbfcff 100%); box-shadow:0 28px 85px rgba(8,28,51,.28); text-align:center; font-family:'Lato',Arial,sans-serif; animation:apaaTransactionCardIn .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes apaaTransactionCardIn { from { opacity:0; transform:translateY(16px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+.apaa-transaction-orbit { position:relative; width:94px; height:94px; margin:0 auto 18px; display:grid; place-items:center; }
+.apaa-transaction-orbit-ring { position:absolute; inset:0; border:3px solid #e9eef5; border-top-color:#d0a52f; border-right-color:#123b68; border-radius:50%; animation:apaaSpin 1.15s linear infinite; }
+.apaa-transaction-document { width:62px; height:62px; display:grid; place-items:center; border-radius:18px; color:#123b68; background:linear-gradient(145deg,#f2f6fb,#fff8e8); box-shadow:0 7px 20px rgba(18,59,104,.10); }
+.apaa-transaction-document svg { width:34px; height:34px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.apaa-transaction-eyebrow { margin:0 0 7px; color:#b58b32; font-size:10px; font-weight:800; letter-spacing:2px; }
+.apaa-transaction-card h2 { margin:0 0 8px; color:#123b68; font:700 23px/1.2 'Playfair Display',Georgia,serif; }
+.apaa-transaction-card p:not(.apaa-transaction-eyebrow) { min-height:22px; margin:0 auto 20px; color:#6b7b8d; font-size:13px; line-height:1.5; }
+.apaa-transaction-progress { height:7px; overflow:hidden; border-radius:20px; background:#e9eef4; }
+.apaa-transaction-progress span { display:block; width:12%; height:100%; border-radius:20px; background:linear-gradient(90deg,#123b68,#d0a52f); transition:width .45s ease; }
+.apaa-transaction-steps { display:flex; justify-content:space-between; gap:7px; margin:17px 0 19px; }
+.apaa-transaction-steps span { display:flex; align-items:center; gap:5px; color:#9aa6b4; font-size:10px; font-weight:700; white-space:nowrap; }
+.apaa-transaction-steps i { width:20px; height:20px; display:grid; place-items:center; border:1px solid #dce4ed; border-radius:50%; background:#fff; color:#8795a5; font-size:10px; font-style:normal; }
+.apaa-transaction-steps .is-active { color:#123b68; }
+.apaa-transaction-steps .is-active i { border-color:#123b68; color:#fff; background:#123b68; }
+.apaa-transaction-steps .is-done { color:#16834a; }
+.apaa-transaction-steps .is-done i { border-color:#16834a; color:#fff; background:#16834a; }
+.apaa-transaction-card small { color:#9aa6b4; font-size:10px; }
+@media(max-width:420px) { .apaa-transaction-card { padding:27px 18px 22px; } .apaa-transaction-steps span { font-size:9px; gap:3px; } }
+@media(prefers-reduced-motion:reduce) {
+  #apaaLoginGate .apaa-login-layout,#apaaLoginGate .apaa-login-visual,#apaaLoginGate .apaa-login-card,
+  .apaa-login-submit .apaa-login-spinner,.apaa-transaction-orbit-ring,.apaa-transaction-card { animation:none!important; }
+  .apaa-transaction-progress span { transition:none!important; }
+}
+</style>
+
 <style id="apaa-elegant-feedback-styles">
 /* Elegant feedback dialog and refined interaction transitions */
 .apaa-feedback-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(13,31,52,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
@@ -2336,6 +2419,118 @@ select option { font-size: 14px; color: #243b53; }
 @media(prefers-reduced-motion:reduce){.apaa-feedback-overlay,.apaa-feedback-card,.apaa-feedback-icon,.apaa-feedback-button,.ledger-actions-bar .btn,.ledger-download-actions .btn,.btn,#txn{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="apaa-analytics-statement-styles">
+.apaa-analytics{margin:0 0 24px;padding:24px;border:1px solid #dfe7f0;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#f8fafc 100%);box-shadow:0 12px 32px rgba(18,59,104,.07)}
+.apaa-analytics-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.apaa-section-kicker{display:block;color:#b18a2c;font-size:10px;font-weight:800;letter-spacing:1.8px;margin-bottom:5px}
+.apaa-analytics-heading h2,.apaa-statement-head h2{margin:0;color:#123b68;font:700 23px/1.2 'Playfair Display',Georgia,serif}
+.apaa-analytics-heading p{margin:5px 0 0;color:#78889a;font-size:12px}
+.apaa-dashboard-filter{display:flex;flex-direction:column;gap:5px;min-width:170px}
+.apaa-dashboard-filter label{font-size:11px;color:#718096;font-weight:700}
+.apaa-dashboard-filter select{min-height:38px;padding:7px 32px 7px 10px;border:1px solid #d8e1eb;border-radius:8px;background:#fff;color:#183653;font:600 13px 'Lato',Arial,sans-serif;text-align:left}
+.apaa-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.apaa-stat-card{min-width:0;padding:17px 18px;border:1px solid #e5ebf2;border-radius:12px;background:#fff;box-shadow:0 4px 12px rgba(18,59,104,.035)}
+.apaa-stat-card span{display:block;color:#75869a;font-size:11px;font-weight:700}
+.apaa-stat-card strong{display:block;margin:9px 0 5px;color:#123b68;font:700 clamp(19px,2.2vw,27px)/1.1 'Lato',Arial,sans-serif;overflow-wrap:anywhere}
+.apaa-stat-card small{color:#9aa6b4;font-size:10px}
+.apaa-chart-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.apaa-chart-card{min-width:0;padding:18px;border:1px solid #e5ebf2;border-radius:12px;background:#fff}
+.apaa-chart-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.apaa-chart-title h3{margin:0;color:#173b60;font-size:14px;font-weight:800}
+.apaa-chart-title p{margin:4px 0 0;color:#91a0af;font-size:10px}
+.apaa-chart-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#fff7e5;color:#a47b1f;font-weight:800}
+.apaa-monthly-chart{height:175px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:12px;padding:8px 4px 0}
+.apaa-month-column{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
+.apaa-month-value{font-size:9px;color:#718096;font-weight:700;white-space:nowrap}
+.apaa-month-bar-wrap{height:112px;width:min(100%,34px);display:flex;align-items:flex-end;overflow:hidden;border-radius:7px 7px 3px 3px;background:#f0f4f8}
+.apaa-month-bar{width:100%;min-height:3px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#d9b34f,#123b68);transition:height .35s ease}
+.apaa-month-label{font-size:10px;color:#8291a2;font-weight:700}
+.apaa-mode-chart{display:flex;flex-direction:column;gap:15px;padding:3px 0}
+.apaa-mode-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:9px}
+.apaa-mode-name{font-size:11px;color:#526579;font-weight:800}
+.apaa-mode-track{height:9px;overflow:hidden;border-radius:20px;background:#edf1f5}
+.apaa-mode-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#123b68,#d0a52f)}
+.apaa-mode-amount{font-size:10px;color:#687b8f;font-weight:700;white-space:nowrap}
+.apaa-chart-empty{height:145px;display:grid;place-items:center;color:#99a6b4;font-size:12px;text-align:center}
+.apaa-dashboard-footnote{margin-top:13px;color:#9aa6b4;font-size:10px}
+.apaa-statement-modal{position:fixed;inset:0;z-index:100002;display:grid;place-items:center;padding:18px;background:rgba(8,27,48,.56);backdrop-filter:blur(6px)}
+.apaa-statement-modal[hidden]{display:none!important}
+.apaa-statement-panel{width:min(100%,820px);max-height:min(88vh,900px);overflow:auto;padding:24px;border:1px solid #dfe7f0;border-radius:16px;background:#fff;box-shadow:0 25px 80px rgba(8,27,48,.28)}
+.apaa-statement-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding-bottom:16px;border-bottom:1px solid #e8edf3;margin-bottom:16px}
+.apaa-statement-close{width:34px;height:34px;border:0;border-radius:9px;background:#f0f4f8;color:#123b68;font-size:24px;line-height:1;cursor:pointer}
+.apaa-statement-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.apaa-statement-summary div{padding:13px;border:1px solid #e7edf3;border-radius:10px;background:#f9fbfd}
+.apaa-statement-summary span{display:block;color:#8291a2;font-size:10px;font-weight:700}
+.apaa-statement-summary strong{display:block;margin-top:6px;color:#123b68;font-size:17px}
+.apaa-statement-table-wrap{overflow-x:auto}
+.apaa-statement-table{width:100%;border-collapse:collapse;font-size:12px}
+.apaa-statement-table th{padding:11px 9px;background:#123b68;color:#fff;text-align:left;white-space:nowrap}
+.apaa-statement-table td{padding:10px 9px;border-bottom:1px solid #e8edf3;color:#43566a}
+.apaa-statement-table td:last-child,.apaa-statement-table th:last-child{text-align:right}
+.apaa-statement-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px}
+/* Elegant dashboard motion and transaction-style visual feedback */
+@keyframes apaaDashRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes apaaDashBar{from{transform:scaleY(.08);opacity:.45}to{transform:scaleY(1);opacity:1}}
+@keyframes apaaDashShimmer{0%{background-position:180% 0}100%{background-position:-180% 0}}
+.apaa-analytics{animation:apaaDashRise .55s cubic-bezier(.2,.75,.25,1) both}
+.apaa-analytics-heading{animation:apaaDashRise .48s ease both}
+.apaa-stat-card{position:relative;overflow:hidden;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease;animation:apaaDashRise .5s ease both}
+.apaa-stat-card:nth-child(1){animation-delay:.05s}.apaa-stat-card:nth-child(2){animation-delay:.11s}.apaa-stat-card:nth-child(3){animation-delay:.17s}.apaa-stat-card:nth-child(4){animation-delay:.23s}
+.apaa-stat-card:hover{transform:translateY(-4px);border-color:#d5b45e;box-shadow:0 12px 26px rgba(18,59,104,.10)}
+.apaa-stat-card strong{transition:color .2s ease}
+.apaa-chart-card{transition:transform .24s ease,box-shadow .24s ease;animation:apaaDashRise .55s ease both}
+.apaa-chart-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(18,59,104,.075)}
+.apaa-month-bar{transform-origin:bottom;animation:apaaDashBar .75s cubic-bezier(.2,.7,.25,1) both}
+.apaa-month-column:nth-child(2) .apaa-month-bar{animation-delay:.06s}.apaa-month-column:nth-child(3) .apaa-month-bar{animation-delay:.12s}.apaa-month-column:nth-child(4) .apaa-month-bar{animation-delay:.18s}.apaa-month-column:nth-child(5) .apaa-month-bar{animation-delay:.24s}.apaa-month-column:nth-child(6) .apaa-month-bar{animation-delay:.30s}
+.apaa-mode-fill{transition:width .7s cubic-bezier(.2,.7,.25,1);box-shadow:0 1px 5px rgba(18,59,104,.12)}
+.apaa-dashboard-filter select{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.apaa-dashboard-filter select:focus{outline:none;border-color:#c49a35;box-shadow:0 0 0 3px rgba(208,165,47,.14)}
+@media(prefers-reduced-motion:reduce){.apaa-analytics,.apaa-analytics-heading,.apaa-stat-card,.apaa-chart-card,.apaa-month-bar{animation:none!important;transition:none!important}}
+@media(max-width:760px){.apaa-analytics{padding:16px}.apaa-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apaa-chart-grid{grid-template-columns:1fr}.apaa-analytics-heading{align-items:stretch;flex-direction:column}.apaa-dashboard-filter{max-width:220px}.apaa-statement-panel{padding:16px}.apaa-statement-summary{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.apaa-stat-card{padding:13px}.apaa-stat-card strong{font-size:19px}.apaa-statement-summary{grid-template-columns:1fr}.apaa-statement-actions .btn{flex:1 1 100%;justify-content:center}}
+@media print{body.apaa-print-statement *{visibility:hidden!important}body.apaa-print-statement #apaaStudentStatementModal,body.apaa-print-statement #apaaStudentStatementModal *{visibility:visible!important}body.apaa-print-statement #apaaStudentStatementModal{position:absolute;inset:0;padding:0;background:#fff;display:block!important}body.apaa-print-statement .apaa-statement-panel{width:100%;max-height:none;overflow:visible;border:0;box-shadow:none}body.apaa-print-statement .apaa-statement-actions,body.apaa-print-statement .apaa-statement-close{display:none!important}}
+</style>
+
+
+<style id="apaa-statement-layering-fix">
+/* Statement dialog layering fix: fixed overlay must live at body level. */
+body > #apaaStudentStatementModal:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 28px);
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+body > #apaaStudentStatementModal .apaa-statement-panel {
+  position: relative;
+  flex: 0 1 820px;
+  max-width: 100%;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 600px) {
+  body > #apaaStudentStatementModal .apaa-statement-panel { padding: 16px; }
+}
+</style>
+<style id="apaa-workspace-navigation-styles">
+.apaa-workspace-nav{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px;border:1px solid #e1e8f0;border-radius:13px;background:#fff;box-shadow:0 6px 20px rgba(18,59,104,.055);position:sticky;top:8px;z-index:1000}
+.apaa-nav-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:9px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:#63768b;font:700 13px 'Lato',Arial,sans-serif;cursor:pointer;transition:all .2s ease}
+.apaa-nav-tab span{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#edf2f7;color:#718096;font-size:10px}
+.apaa-nav-tab:hover{background:#f6f8fb;color:#123b68}
+.apaa-nav-tab.is-active{background:linear-gradient(135deg,#123b68,#1c527f);color:#fff;box-shadow:0 4px 12px rgba(18,59,104,.18)}
+.apaa-nav-tab.is-active span{background:rgba(255,255,255,.16);color:#fff}
+.apaa-workspace-hidden{display:none!important}
+body.apaa-view-dashboard .apaa-analytics,body.apaa-view-ledger .ledger-header,body.apaa-view-ledger #ledgerList{display:block}
+body.apaa-view-dashboard .apaa-analytics{margin-bottom:24px}
+body.apaa-view-ledger .ledger-header{margin-top:0}
+@media(max-width:560px){.apaa-workspace-nav{gap:4px;padding:5px}.apaa-nav-tab{gap:5px;padding:8px 5px;font-size:11px;min-height:42px}.apaa-nav-tab span{width:19px;height:19px;font-size:9px}}
+</style>
 </head>
 <body>
 
@@ -2495,11 +2690,11 @@ select option { font-size: 14px; color: #243b53; }
         <p class="apaa-login-intro">Sign in to access the APAA Fee Receipt Generator.</p>
         <form id="apaaLoginForm" autocomplete="on">
           <div class="apaa-login-field">
-            <label for="apaaLoginUsername">Username</label>
+            <label for="apaaLoginUsername">Staff Email</label>
             <div class="apaa-input-icon-wrap">
               <svg class="apaa-input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.5-3.5 3.3-5.5 7.2-5.5s6.7 2 7.2 5.5"/></svg>
               <input id="apaaLoginUsername" name="username" type="text"
-                     placeholder="Enter username" autocomplete="username" required>
+                     placeholder="Enter staff email" autocomplete="username" required>
             </div>
           </div>
           <div class="apaa-login-field">
@@ -2536,6 +2731,11 @@ select option { font-size: 14px; color: #243b53; }
     <button type="button" class="apaa-logout" onclick="apaaLogout()">Logout</button>
   </div>
 
+  <nav class="apaa-workspace-nav" aria-label="Fee management sections">
+    <button type="button" class="apaa-nav-tab is-active" data-view="receipt" onclick="switchApaWorkspaceView('receipt')"><span>01</span> New Receipt</button>
+    <button type="button" class="apaa-nav-tab" data-view="dashboard" onclick="switchApaWorkspaceView('dashboard')"><span>02</span> Dashboard</button>
+    <button type="button" class="apaa-nav-tab" data-view="ledger" onclick="switchApaWorkspaceView('ledger')"><span>03</span> Student Ledger</button>
+  </nav>
   <!-- Exact Image Replica Sheet Container -->
   <main class="sheet">
     <!-- Header -->
@@ -2731,8 +2931,6 @@ select option { font-size: 14px; color: #243b53; }
     <div class="developer-credit">Designed &amp; Developed by <strong>Easwaran Prasanth</strong></div>
   </main>
 
-  <!-- Student Ledger Section -->
-  <section class="ledger-section">
     <div class="ledger-actions-bar">
       <button class="btn btn-primary" type="button" onclick="handlePrintReceiptWorkflow()">
         <svg viewBox="0 0 24 24"><path d="M4 3h16v18H4z"></path><path d="M8 7h8M8 11h8M8 15h5"></path></svg>
@@ -2741,14 +2939,75 @@ select option { font-size: 14px; color: #243b53; }
       <button class="btn btn-danger" type="button" onclick="clearCurrentForm()">
         Clear Current Form
       </button>
-      <button class="btn btn-secondary" type="button" onclick="downloadExcel()">
-        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-        Download Excel
-      </button>
       <button class="btn btn-whatsapp" type="button" onclick="shareCurrentReceiptPDF()">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.124-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
         WhatsApp Share (PDF)
       </button>
+    </div>
+
+  <!-- Student Ledger Section -->
+  <section class="ledger-section">
+
+
+    <!-- APAA Collection Dashboard: reads the existing saved receipt ledger -->
+    <section class="apaa-analytics" id="apaaAnalyticsDashboard" aria-label="Fee collection dashboard">
+      <div class="apaa-analytics-heading">
+        <div>
+          <span class="apaa-section-kicker">APAA FINANCE OVERVIEW</span>
+          <h2>Collection Dashboard</h2>
+          <p>Live summary from the saved receipt records on this device</p>
+        </div>
+        <div class="apaa-dashboard-filter">
+          <label for="apaaAnalyticsPeriod">Report period</label>
+          <select id="apaaAnalyticsPeriod" onchange="renderApaAnalyticsDashboard()">
+            <option value="all" selected>All time</option>
+            <option value="month">This month</option>
+            <option value="year">This academic calendar year</option>
+          </select>
+        </div>
+      </div>
+      <div class="apaa-stat-grid">
+        <article class="apaa-stat-card"><span>Total Collection</span><strong id="apaaStatCollection">₹0</strong><small id="apaaStatCollectionNote">Selected period</small></article>
+        <article class="apaa-stat-card"><span>Receipts Generated</span><strong id="apaaStatReceipts">0</strong><small>Saved receipt records</small></article>
+        <article class="apaa-stat-card"><span>Students</span><strong id="apaaStatStudents">0</strong><small>Unique student accounts</small></article>
+        <article class="apaa-stat-card"><span>Average Payment</span><strong id="apaaStatAverage">₹0</strong><small>Per receipt</small></article>
+      </div>
+      <div class="apaa-chart-grid">
+        <article class="apaa-chart-card">
+          <div class="apaa-chart-title"><div><h3>Collection Trend</h3><p>Monthly collection for the last 6 months</p></div><span class="apaa-chart-mark">₹</span></div>
+          <div id="apaaMonthlyChart" class="apaa-monthly-chart"></div>
+        </article>
+        <article class="apaa-chart-card">
+          <div class="apaa-chart-title"><div><h3>Payment Mode Analytics</h3><p>Collection split by payment method</p></div><span class="apaa-chart-mark">%</span></div>
+          <div id="apaaPaymentModeChart" class="apaa-mode-chart"></div>
+        </article>
+      </div>
+      <div class="apaa-extra-stat-grid" aria-label="Additional collection metrics">
+        <article class="apaa-extra-stat"><span>Today's Collection</span><strong id="apaaStatToday">₹0</strong></article>
+        <article class="apaa-extra-stat"><span>This Month</span><strong id="apaaStatThisMonth">₹0</strong></article>
+        <article class="apaa-extra-stat"><span>Courses With Payments</span><strong id="apaaStatCourseCount">0</strong></article>
+      </div>
+      <div class="apaa-extra-grid">
+        <article class="apaa-extra-panel"><h3>Course-wise Collection</h3><div id="apaaCourseAnalytics"><div class="apaa-chart-empty">Course analytics will appear here.</div></div></article>
+        <article class="apaa-extra-panel"><h3>Recent Transactions</h3><div id="apaaRecentTransactions" class="apaa-recent-list"><div class="apaa-chart-empty">Recent receipts will appear here.</div></div></article>
+      </div>
+      <div class="apaa-dashboard-footnote" id="apaaDashboardFootnote">Analytics update automatically when a receipt is saved.</div>
+    </section>
+
+    <!-- Individual Student Statement -->
+    <div id="apaaStudentStatementModal" class="apaa-statement-modal" hidden role="dialog" aria-modal="true" aria-labelledby="apaaStatementTitle">
+      <div class="apaa-statement-panel">
+        <div class="apaa-statement-head">
+          <div><span class="apaa-section-kicker">STUDENT ACCOUNT</span><h2 id="apaaStatementTitle">Individual Student Statement</h2></div>
+          <button type="button" class="apaa-statement-close" onclick="closeApaStudentStatement()" aria-label="Close statement">×</button>
+        </div>
+        <div id="apaaStudentStatementContent"></div>
+        <div class="apaa-statement-actions">
+          <button type="button" class="btn btn-secondary" onclick="downloadApaStudentStatementCSV()">Download Statement</button>
+          <button type="button" class="btn btn-primary" onclick="printApaStudentStatement()">Print Statement</button>
+          <button type="button" class="btn btn-danger" onclick="closeApaStudentStatement()">Close</button>
+        </div>
+      </div>
     </div>
 
     <div class="ledger-header">
@@ -2757,15 +3016,72 @@ select option { font-size: 14px; color: #243b53; }
         <div class="ledger-search">
           <input type="text" id="ledgerSearchInput" placeholder="Search student name or phone..." oninput="renderLedger()">
         </div>
+        <button class="btn btn-secondary btn-small" type="button" onclick="downloadExcel()">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          Export All to Excel
+        </button>
         <button class="btn btn-danger btn-small" type="button" onclick="clearAllRecords()">
           Clear All Records
         </button>
       </div>
     </div>
     <div id="ledgerList" class="ledger-list"></div>
+    <!-- APAA ADMINISTRATION CENTRE: additive features; existing receipt and ledger implementation is preserved. -->
+    <section class="apaa-admin-centre" id="apaaAdminCentre" aria-label="Administration centre">
+      <div class="apaa-admin-heading">
+        <div><span class="apaa-admin-kicker">CONTROL ROOM · APAA</span><h2>Administration Centre</h2><p>Activity history, automatic safety backups and controlled restore.</p></div>
+        <span class="apaa-admin-live"><i></i> LOCAL PROTECTION ACTIVE</span>
+      </div>
+      <div class="apaa-admin-tools">
+        <article class="apaa-admin-tool">
+          <div class="apaa-admin-tool-icon">◈</div><div class="apaa-admin-tool-copy">
+            <h3>Automatic Backup</h3><p id="apaaBackupStatus">Backup will be created automatically when records change.</p><small id="apaaBackupCount">0 backup snapshots stored on this device</small>
+          </div><div class="apaa-admin-actions">
+            <button type="button" class="apaa-admin-btn primary" onclick="apaaCreateManualBackup()">Backup Now</button>
+            <button type="button" class="apaa-admin-btn" onclick="apaaDownloadBackup()">Download Backup</button>
+          </div>
+        </article>
+        <article class="apaa-admin-tool">
+          <div class="apaa-admin-tool-icon">↻</div><div class="apaa-admin-tool-copy">
+            <h3>Restore Records</h3><p>Restore receipt records from an APAA JSON backup file.</p><small>Current records are backed up before a restore.</small>
+          </div><div class="apaa-admin-actions">
+            <label class="apaa-admin-btn primary apaa-file-label" for="apaaRestoreFile">Choose Backup File</label>
+            <input id="apaaRestoreFile" type="file" accept=".json,application/json" hidden>
+          </div>
+        </article>
+      </div>
+      <div class="apaa-admin-log-head">
+        <div><span class="apaa-admin-kicker">SECURITY TIMELINE</span><h3>Admin Activity Log</h3></div>
+        <div class="apaa-admin-log-controls"><label class="apaa-sound-toggle"><input id="apaaSoundToggle" type="checkbox" checked> Sound effects</label><button type="button" class="apaa-admin-btn" onclick="apaaExportActivityLog()">Export Log</button><button type="button" class="apaa-admin-btn apaa-clear-log-btn" onclick="apaaClearActivityLog()">Clear Activity Log</button></div>
+      </div>
+      <div class="apaa-admin-log" id="apaaActivityLog" aria-live="polite"><div class="apaa-admin-empty">Activity history will appear here.</div></div>
+      <div class="apaa-admin-footnote">Backups and activity history are stored in this browser on this device. Download a backup regularly for off-device protection. This is not a shared cloud database.</div>
+    </section>
   </section>
 </div>
 
+
+<!-- APAA receipt transaction progress: visual feedback only; no payment gateway is contacted -->
+<div id="apaaTransactionOverlay" class="apaa-transaction-overlay" hidden aria-live="polite" aria-busy="true">
+  <section class="apaa-transaction-card" role="status" aria-label="Preparing fee receipt">
+    <div class="apaa-transaction-orbit">
+      <div class="apaa-transaction-orbit-ring"></div>
+      <div class="apaa-transaction-document">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5h15l8 8v29H13z"/><path d="M28 5v9h8M19 23h11M19 29h11M19 35h7"/></svg>
+      </div>
+    </div>
+    <p class="apaa-transaction-eyebrow">APAA • FEE RECEIPT</p>
+    <h2 id="apaaTransactionTitle">Securing your receipt</h2>
+    <p id="apaaTransactionMessage">Saving transaction details to the student ledger…</p>
+    <div class="apaa-transaction-progress"><span id="apaaTransactionProgressBar"></span></div>
+    <div class="apaa-transaction-steps">
+      <span id="apaaTransactionStep1" class="is-active"><i>1</i> Save details</span>
+      <span id="apaaTransactionStep2"><i>2</i> Generate receipt</span>
+      <span id="apaaTransactionStep3"><i>3</i> Complete</span>
+    </div>
+    <small>Please wait. Do not close this page.</small>
+  </section>
+</div>
 
 <!-- Elegant feedback dialog: used for receipt success and export errors -->
 <div id="apaaFeedbackOverlay" class="apaa-feedback-overlay" data-kind="success" aria-hidden="true">
@@ -2999,19 +3315,15 @@ function getOriginalReceiptPNGBlob() {
 }
 
 function buildReceiptExportFilename(itemData, extension) {
-  // Short recipient code: Alagappa -> ALG, Harish -> HRS.
-  // This keeps both PNG and PDF filenames compact and consistent.
-  const firstName = String(itemData.studentName || 'STU')
+  // Use the student's full first name and a consistent receipt identifier.
+  // Example: manjo_2026_receipt_9368.pdf
+  const firstName = String(itemData.studentName || 'student')
     .trim()
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .split(/\s+/)[0]
-    .toUpperCase()
-    .replace(/[^A-Z]/g, '');
-
-  const consonants = firstName.slice(1).replace(/[AEIOU]/g, '');
-  const nameCode = (firstName.charAt(0) + consonants.slice(0, 2))
-    .padEnd(3, 'X');
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '') || 'student';
 
   const receiptText = String(itemData.receiptNo || '');
   const receiptMatch = receiptText.match(/(20\d{2})\D*(\d+)$/);
@@ -3020,7 +3332,7 @@ function buildReceiptExportFilename(itemData, extension) {
   const year = receiptMatch?.[1] || dateMatch?.[1] || String(new Date().getFullYear());
   const receiptNumber = receiptMatch?.[2] || receiptText.replace(/\D/g, '').slice(-4) || '0000';
 
-  return `${nameCode}_${year}-${receiptNumber}.${extension}`;
+  return `${firstName}_${year}_receipt_${receiptNumber}.${extension}`;
 }
 
 async function captureReceiptCanvas(itemData) {
@@ -3438,9 +3750,13 @@ async function captureReceiptCanvas(itemData) {
 }
 
 async function generateProfessionalPNG(itemData) {
-  // Download the original uploaded PNG byte-for-byte. Do not capture the DOM,
-  // receipt preview, or html2canvas output for this action.
-  const blob = getOriginalReceiptPNGBlob();
+  // Capture the isolated receipt using the values from this transaction.
+  // The fixed reference PNG is only a visual reference and must never be used
+  // as the exported receipt, otherwise every download contains default values.
+  const canvas = await captureReceiptCanvas(itemData);
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob(result => result ? resolve(result) : reject(new Error('Could not create the receipt PNG.')), 'image/png');
+  });
   const filename = buildReceiptExportFilename(itemData, 'png');
   triggerBlobDownload(blob, filename);
   return { blob, filename };
@@ -3451,8 +3767,9 @@ async function generateProfessionalPDF(itemData, options = {}) {
     throw new Error('PDF library could not be loaded. Please refresh the page and try again.');
   }
 
-  // Place the original PNG directly onto one A4 landscape page. This preserves
-  // the source image rather than exporting a faded DOM/canvas preview.
+  // Build the PDF from the same transaction-specific canvas as the PNG export.
+  const canvas = await captureReceiptCanvas(itemData);
+  const imageData = canvas.toDataURL('image/png');
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({
     orientation: 'landscape',
@@ -3463,11 +3780,9 @@ async function generateProfessionalPDF(itemData, options = {}) {
   });
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
-  const sourceWidth = 2047;
-  const sourceHeight = 1447;
-  const ratio = Math.min(pageWidth / sourceWidth, pageHeight / sourceHeight);
-  const imageWidth = sourceWidth * ratio;
-  const imageHeight = sourceHeight * ratio;
+  const ratio = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+  const imageWidth = canvas.width * ratio;
+  const imageHeight = canvas.height * ratio;
   const x = (pageWidth - imageWidth) / 2;
   const y = (pageHeight - imageHeight) / 2;
 
@@ -3476,7 +3791,7 @@ async function generateProfessionalPDF(itemData, options = {}) {
     subject: `Fee receipt for ${itemData.studentName || 'student'}`,
     creator: 'Alagappa Performing Arts Academy'
   });
-  pdf.addImage(ORIGINAL_RECEIPT_IMAGE_DATA_URL, 'PNG', x, y, imageWidth, imageHeight, undefined, 'NONE');
+  pdf.addImage(imageData, 'PNG', x, y, imageWidth, imageHeight, undefined, 'NONE');
 
   const filename = buildReceiptExportFilename(itemData, 'pdf');
   const blob = pdf.output('blob');
@@ -3501,6 +3816,204 @@ function getValidatedCurrentReceiptData() {
   const normalizedPhone = validateAndNormalizePhone();
   if (!normalizedPhone) return null;
   return receiptData(normalizedPhone);
+}
+
+
+
+function switchApaWorkspaceView(view) {
+  const valid = ['receipt','dashboard','ledger'].includes(view) ? view : 'receipt';
+  document.body.classList.remove('apaa-view-dashboard','apaa-view-ledger');
+  if (valid !== 'receipt') document.body.classList.add('apaa-view-' + valid);
+
+  const sheet = document.querySelector('main.sheet');
+  const dashboard = el('apaaAnalyticsDashboard');
+  const actions = document.querySelector('.ledger-actions-bar');
+  const ledgerHeader = document.querySelector('.ledger-section .ledger-header');
+  const ledgerList = el('ledgerList');
+  const ledgerSection = document.querySelector('.ledger-section');
+
+  if (sheet) sheet.classList.toggle('apaa-workspace-hidden', valid !== 'receipt');
+  if (dashboard) dashboard.classList.toggle('apaa-workspace-hidden', valid !== 'dashboard');
+  if (actions) actions.classList.toggle('apaa-workspace-hidden', valid !== 'receipt');
+  if (ledgerHeader) ledgerHeader.classList.toggle('apaa-workspace-hidden', valid !== 'ledger');
+  if (ledgerList) ledgerList.classList.toggle('apaa-workspace-hidden', valid !== 'ledger');
+  if (ledgerSection) ledgerSection.classList.toggle('apaa-workspace-hidden', valid === 'receipt');
+
+  document.querySelectorAll('.apaa-nav-tab').forEach(button => {
+    const active = button.dataset.view === valid;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-current', active ? 'page' : 'false');
+  });
+  if (valid === 'dashboard') renderApaAnalyticsDashboard();
+  if (valid === 'ledger') renderLedger();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function apaDigits(value) {
+  return String(value || '').replace(/\D/g, '');
+}
+function apaAmount(value) {
+  const parsed = Number(String(value || '').replace(/,/g, '').replace(/[^\d.-]/g, ''));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+function findApaPotentialDuplicate(data) {
+  const phone = apaDigits(data.phone).slice(-10);
+  const txn = String(data.transactionId || '').trim().toLowerCase();
+  const mode = String(data.paymentMode || '').trim().toUpperCase();
+  return getSaved().find(item => {
+    const samePhone = phone && apaDigits(item.phone).slice(-10) === phone;
+    const sameMode = String(item.paymentMode || '').toUpperCase() === mode;
+    const oldTxn = String(item.transactionId || '').trim().toLowerCase();
+    const transactionMatch = txn && txn !== 'n/a' && oldTxn && oldTxn !== 'n/a' && txn === oldTxn && sameMode;
+    const samePaymentDetails = samePhone &&
+      apaAmount(item.amount) === apaAmount(data.amount) &&
+      String(item.installmentStage || '').toLowerCase() === String(data.installmentStage || '').toLowerCase() &&
+      String(item.paymentDate || '') === String(data.paymentDate || '');
+    return transactionMatch || samePaymentDetails;
+  });
+}
+function apaParseReceiptDate(value) {
+  if (!value) return null;
+  const raw = String(value).trim();
+  // Receipt dates are displayed as DD/MM/YYYY. Parse this format explicitly
+  // before Date() so browsers do not misread 02/11/2026 as February 11.
+  let match = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (match) {
+    const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
+    const d = new Date(year, month - 1, day);
+    if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) return d;
+    return null;
+  }
+  // ISO dates and saved timestamps remain supported.
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+function apaCurrency(value) {
+  return new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(value || 0);
+}
+function apaStudentKey(item) {
+  const phone = apaDigits(item.phone).slice(-10);
+  return phone || String(item.studentName || '').trim().toLowerCase();
+}
+function renderApaAnalyticsDashboard() {
+  const root = el('apaaAnalyticsDashboard');
+  if (!root) return;
+  const all = getSaved();
+  const period = el('apaaAnalyticsPeriod')?.value || 'month';
+  const now = new Date();
+  const filtered = all.filter(item => {
+    const date = apaParseReceiptDate(item.paymentDate) || apaParseReceiptDate(item.savedAt);
+    if (period === 'all') return true;
+    if (!date) return false;
+    if (period === 'month') return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+    if (period === 'year') {
+      // Academic calendar year: April 1 through March 31.
+      const academicStartYear = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+      const start = new Date(academicStartYear, 3, 1);
+      const end = new Date(academicStartYear + 1, 3, 1);
+      return date >= start && date < end;
+    }
+    return true;
+  });
+  const total = filtered.reduce((sum, item) => sum + apaAmount(item.amount), 0);
+  const uniqueStudents = new Set(filtered.map(apaStudentKey).filter(Boolean)).size;
+  const average = filtered.length ? total / filtered.length : 0;
+  el('apaaStatCollection').textContent = apaCurrency(total);
+  el('apaaStatReceipts').textContent = String(filtered.length);
+  el('apaaStatStudents').textContent = String(uniqueStudents);
+  el('apaaStatAverage').textContent = apaCurrency(average);
+  const periodLabel = period === 'month' ? now.toLocaleString('en-IN',{month:'long',year:'numeric'}) :
+    period === 'year' ? String(now.getFullYear()) : 'All saved records';
+  el('apaaStatCollectionNote').textContent = periodLabel;
+
+  const monthly = [];
+  for (let offset = 5; offset >= 0; offset--) {
+    const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    const amount = all.reduce((sum, item) => {
+      const itemDate = apaParseReceiptDate(item.paymentDate) || apaParseReceiptDate(item.savedAt);
+      return itemDate && itemDate.getFullYear() === date.getFullYear() && itemDate.getMonth() === date.getMonth()
+        ? sum + apaAmount(item.amount) : sum;
+    }, 0);
+    monthly.push({ label:date.toLocaleString('en-IN',{month:'short'}), amount });
+  }
+  const maxMonthly = Math.max(1, ...monthly.map(x => x.amount));
+  const monthlyHost = el('apaaMonthlyChart');
+  if (monthlyHost) {
+    monthlyHost.innerHTML = monthly.every(x => !x.amount)
+      ? '<div class="apaa-chart-empty">No collection data available for the last six months.</div>'
+      : monthly.map(x => `<div class="apaa-month-column"><span class="apaa-month-value">${x.amount ? apaCurrency(x.amount) : '—'}</span><div class="apaa-month-bar-wrap"><div class="apaa-month-bar" style="height:${Math.max(3, x.amount / maxMonthly * 100)}%"></div></div><span class="apaa-month-label">${x.label}</span></div>`).join('');
+  }
+
+  const modes = ['CASH','UPI','CARD','BANK'];
+  const modeTotals = modes.map(mode => ({ mode, amount:filtered.reduce((sum,item) => sum + (String(item.paymentMode || '').toUpperCase() === mode ? apaAmount(item.amount) : 0),0) }));
+  const modeMax = Math.max(1, ...modeTotals.map(x=>x.amount));
+  const modeHost = el('apaaPaymentModeChart');
+  if (modeHost) {
+    modeHost.innerHTML = filtered.length
+      ? modeTotals.map(x => `<div class="apaa-mode-row"><span class="apaa-mode-name">${x.mode}</span><div class="apaa-mode-track"><div class="apaa-mode-fill" style="width:${x.amount / modeMax * 100}%"></div></div><span class="apaa-mode-amount">${apaCurrency(x.amount)}</span></div>`).join('')
+      : '<div class="apaa-chart-empty">No payment records for this period.</div>';
+  }
+  const foot = el('apaaDashboardFootnote');
+  if (foot) foot.textContent = `${filtered.length} receipt record(s) included • Data is calculated from this browser's saved ledger.`;
+}
+let apaCurrentStatement = null;
+function viewApaStudentStatement(index) {
+  const saved = getSaved();
+  const selected = saved[index];
+  if (!selected) return;
+  const key = apaStudentKey(selected);
+  const studentRows = saved.filter(item => apaStudentKey(item) === key)
+    .sort((a,b) => (apaParseReceiptDate(a.paymentDate)?.getTime() || 0) - (apaParseReceiptDate(b.paymentDate)?.getTime() || 0));
+  apaCurrentStatement = { studentName:selected.studentName || 'Student', phone:selected.phone || '', rows:studentRows };
+  const total = studentRows.reduce((sum,item)=>sum+apaAmount(item.amount),0);
+  const content = el('apaaStudentStatementContent');
+  content.innerHTML = `
+    <div class="apaa-statement-summary">
+      <div><span>Student Name</span><strong>${escapeHtml(apaCurrentStatement.studentName)}</strong></div>
+      <div><span>Phone Number</span><strong>${escapeHtml(apaCurrentStatement.phone || 'N/A')}</strong></div>
+      <div><span>Total Paid</span><strong>${apaCurrency(total)}</strong></div>
+      <div><span>Total Receipts</span><strong>${studentRows.length}</strong></div>
+      <div><span>First Payment</span><strong>${escapeHtml(studentRows[0]?.paymentDate || 'N/A')}</strong></div>
+      <div><span>Latest Payment</span><strong>${escapeHtml(studentRows[studentRows.length-1]?.paymentDate || 'N/A')}</strong></div>
+    </div>
+    <div class="apaa-statement-table-wrap"><table class="apaa-statement-table">
+      <thead><tr><th>Date</th><th>Receipt No.</th><th>Course / Year</th><th>Installment</th><th>Mode</th><th>Amount</th></tr></thead>
+      <tbody>${studentRows.map(item=>`<tr><td>${escapeHtml(item.paymentDate || '')}</td><td>${escapeHtml(item.receiptNo || '')}</td><td>${escapeHtml(item.course || '')} / ${escapeHtml(item.academicYear || '')}</td><td>${escapeHtml(item.installmentStage || '')}</td><td>${escapeHtml(item.paymentMode || '')}</td><td>${apaCurrency(apaAmount(item.amount))}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="5"><strong>Total Amount Paid</strong></td><td><strong>${apaCurrency(total)}</strong></td></tr></tfoot>
+    </table></div>`;
+  // Keep the statement outside the animated ledger's stacking context.
+  // Otherwise the sticky workspace navigation can cover the dialog.
+  const statementModal = el('apaaStudentStatementModal');
+  if (statementModal.parentElement !== document.body) document.body.appendChild(statementModal);
+  statementModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeApaStudentStatement() {
+  const modal = el('apaaStudentStatementModal');
+  if (modal) modal.hidden = true;
+  document.body.style.overflow = '';
+}
+function apaStatementCSVCell(value) {
+  return '"' + String(value ?? '').replace(/"/g,'""') + '"';
+}
+function downloadApaStudentStatementCSV() {
+  if (!apaCurrentStatement) return;
+  const rows = [['Student Name',apaCurrentStatement.studentName],['Phone',apaCurrentStatement.phone],[],['Payment Date','Receipt Number','Course','Academic Year','Installment','Payment Mode','Amount']];
+  apaCurrentStatement.rows.forEach(item => rows.push([item.paymentDate,item.receiptNo,item.course,item.academicYear,item.installmentStage,item.paymentMode,apaAmount(item.amount)]));
+  const csv = rows.map(row=>row.map(apaStatementCSVCell).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `APAA_Student_Statement_${(apaCurrentStatement.studentName || 'Student').replace(/[^a-z0-9_-]/gi,'_')}.csv`;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+function printApaStudentStatement() {
+  if (!apaCurrentStatement) return;
+  document.body.classList.add('apaa-print-statement');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('apaa-print-statement'),500);
 }
 
 function saveReceiptToLedger(data) {
@@ -3557,9 +4070,59 @@ function resetFeeFormAfterSuccessfulReceipt() {
   if (firstField) firstField.focus({ preventScroll: true });
 }
 
+
+function showApaTransactionProgress() {
+  const overlay = el('apaaTransactionOverlay');
+  if (!overlay) return;
+  overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  updateApaTransactionProgress(1);
+}
+function updateApaTransactionProgress(step) {
+  const title = el('apaaTransactionTitle');
+  const message = el('apaaTransactionMessage');
+  const bar = el('apaaTransactionProgressBar');
+  const labels = [el('apaaTransactionStep1'), el('apaaTransactionStep2'), el('apaaTransactionStep3')];
+  const states = [
+    ['Saving transaction details', 'Saving transaction details to the student ledger…', 28],
+    ['Generating your receipt', 'Preparing your APAA fee receipt for download…', 68],
+    ['Finalising receipt', 'Your receipt is ready. Finishing up…', 100]
+  ];
+  const current = Math.max(1, Math.min(3, step)) - 1;
+  if (title) title.textContent = states[current][0];
+  if (message) message.textContent = states[current][1];
+  if (bar) bar.style.width = states[current][2] + '%';
+  labels.forEach((node, index) => {
+    if (!node) return;
+    node.classList.toggle('is-active', index === current);
+    node.classList.toggle('is-done', index < current);
+  });
+}
+function hideApaTransactionProgress() {
+  const overlay = el('apaaTransactionOverlay');
+  if (overlay) overlay.hidden = true;
+  document.body.style.overflow = '';
+}
+
 async function handlePrintReceiptWorkflow() {
   const data = getValidatedCurrentReceiptData();
   if (!data) return;
+
+  const duplicate = findApaPotentialDuplicate(data);
+  if (duplicate) {
+    const duplicateDetails = [
+      `Existing receipt: ${duplicate.receiptNo || 'N/A'}`,
+      `Student: ${duplicate.studentName || 'N/A'}`,
+      `Installment: ${duplicate.installmentStage || 'N/A'}`,
+      `Amount: ₹${duplicate.amount || '0'}`,
+      `Payment date: ${duplicate.paymentDate || 'N/A'}`
+    ].join('\\n');
+    const proceed = window.confirm(
+      'POSSIBLE DUPLICATE PAYMENT\\n\\n' + duplicateDetails +
+      '\\n\\nA similar payment record already exists. Do you want to continue and create a separate receipt anyway?'
+    );
+    if (!proceed) return;
+  }
 
   const printButton = document.querySelector('.ledger-actions-bar .btn-primary');
   if (printButton?.dataset.processing === 'true') return;
@@ -3571,13 +4134,18 @@ async function handlePrintReceiptWorkflow() {
   }
 
   try {
+    showApaTransactionProgress();
+
     // Persist the complete transaction first, so a download issue never loses history.
     saveReceiptToLedger(data);
+    updateApaTransactionProgress(2);
     await generateProfessionalPNG(data);
 
+    updateApaTransactionProgress(3);
     // The old code called this function but did not define it. That caused a
     // successful download to fall into the PNG-failed catch block.
     resetFeeFormAfterSuccessfulReceipt();
+    hideApaTransactionProgress();
     showApaFeedback(
       'success',
       'Receipt Downloaded Successfully',
@@ -3585,6 +4153,7 @@ async function handlePrintReceiptWorkflow() {
       'Continue'
     );
   } catch (error) {
+    hideApaTransactionProgress();
     console.error('Receipt generation workflow failed:', error);
     showApaFeedback(
       'error',
@@ -3664,20 +4233,23 @@ function clearCurrentForm() {
 }
 
 function clearAllRecords() {
-  const confirmed = confirm("Are you sure you want to delete all saved student receipt records? This action cannot be undone.");
-  if (confirmed) {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-      updateSavedCount();
-      renderLedger();
-      alert("All student receipt records have been cleared successfully.");
-    } catch (e) {
-      alert("Failed to clear receipt records.");
-    }
+  const modal = document.getElementById('apaaClearRecordsPasswordModal');
+  const input = document.getElementById('apaaClearRecordsPassword');
+  const error = document.getElementById('apaaClearRecordsPasswordError');
+  if (!modal || !input || !error) {
+    alert('Password confirmation is unavailable. Please refresh the page and try again.');
+    return;
   }
+  input.value = '';
+  error.textContent = '';
+  error.hidden = true;
+  modal.hidden = false;
+  modal.setAttribute('aria-hidden', 'false');
+  window.setTimeout(() => input.focus(), 60);
 }
 
 function renderLedger() {
+  renderApaAnalyticsDashboard();
   const container = el('ledgerList');
   const query = (el('ledgerSearchInput')?.value || '').toLowerCase().trim();
   const saved = getSaved();
@@ -3704,6 +4276,7 @@ function renderLedger() {
           <span class="receipt-num">Receipt No. ${escapeHtml(item.receiptNo)}</span>
         </div>
         <div class="ledger-download-actions">
+          <button class="btn btn-primary btn-small" type="button" onclick="viewApaStudentStatement(${originalIndex})">Statement</button>
           <button class="btn btn-primary btn-small" type="button" onclick="downloadSpecificPNG(${originalIndex})">PNG</button>
           <button class="btn btn-secondary btn-small" type="button" onclick="downloadSpecificPDF(${originalIndex})">PDF</button>
         </div>
@@ -3724,6 +4297,18 @@ async function downloadSpecificPNG(index) {
   catch (error) {
     console.error('Ledger PNG download failed:', error);
     alert('PNG download failed. Please try again.');
+  }
+}
+
+async function downloadCurrentReceiptPDF() {
+  const data = getValidatedCurrentReceiptData();
+  if (!data) return;
+  try {
+    await generateProfessionalPDF(data);
+    showApaFeedback('success', 'PDF Downloaded', `PDF receipt ${data.receiptNo} has been downloaded.`, 'Continue');
+  } catch (error) {
+    console.error('Current receipt PDF download failed:', error);
+    showApaFeedback('error', 'PDF Download Failed', 'Please refresh the page and try again.', 'Continue');
   }
 }
 
@@ -4012,6 +4597,7 @@ const APAA_LOGIN_PASSWORD = 'APAA@123';
 const APAA_LOGIN_SESSION_KEY = 'apaa_fee_portal_logged_in_v1';
 
 function apaaShowApplication() {
+  switchApaWorkspaceView('receipt');
   const gate = document.getElementById('apaaLoginGate');
   if (gate) gate.hidden = true;
   const app = document.querySelector('.wrap');
@@ -4037,18 +4623,52 @@ function apaaLogout() {
   const error = document.getElementById('apaaLoginError');
   if (error) error.textContent = '';
 }
-document.getElementById('apaaLoginForm').addEventListener('submit', function(event) {
+document.getElementById('apaaLoginForm').addEventListener('submit', async function(event) {
   event.preventDefault();
-  const username = document.getElementById('apaaLoginUsername').value.trim();
-  const password = document.getElementById('apaaLoginPassword').value.trim();
+  const usernameField = document.getElementById('apaaLoginUsername');
+  const passwordField = document.getElementById('apaaLoginPassword');
+  const submitButton = this.querySelector('.apaa-login-submit');
+  const errorMessage = document.getElementById('apaaLoginError');
+  const username = usernameField.value.trim();
+  const password = passwordField.value.trim();
+
+  if (submitButton?.dataset.busy === 'true') return;
+  if (submitButton) {
+    submitButton.dataset.busy = 'true';
+    submitButton.disabled = true;
+    submitButton.classList.add('is-loading');
+    submitButton.innerHTML = '<span class="apaa-login-spinner" aria-hidden="true"></span>VERIFYING ACCESS…';
+  }
+
+  // Brief, intentional transition so the sign-in feedback is visible.
+  await new Promise(resolve => setTimeout(resolve, 520));
+
   if (username.toLowerCase() === APAA_LOGIN_USERNAME.toLowerCase() && password === APAA_LOGIN_PASSWORD) {
     sessionStorage.setItem(APAA_LOGIN_SESSION_KEY, 'yes');
-    document.getElementById('apaaLoginError').textContent = '';
+    errorMessage.textContent = '';
+    // Show the APAA receipt-printing welcome transition before opening the workspace.
+    await apaaPlayReceiptWelcome();
+    const gate = document.getElementById('apaaLoginGate');
+    if (gate) gate.classList.add('is-leaving');
+    await new Promise(resolve => setTimeout(resolve, 380));
+    if (gate) gate.classList.remove('is-leaving');
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.dataset.busy = 'false';
+      submitButton.classList.remove('is-loading');
+      submitButton.textContent = 'SIGN IN';
+    }
     apaaShowApplication();
   } else {
-    document.getElementById('apaaLoginError').textContent = 'Incorrect username or password. Please try again.';
-    document.getElementById('apaaLoginPassword').value = '';
-    document.getElementById('apaaLoginPassword').focus();
+    errorMessage.textContent = 'Incorrect username or password. Please try again.';
+    passwordField.value = '';
+    passwordField.focus();
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.dataset.busy = 'false';
+      submitButton.classList.remove('is-loading');
+      submitButton.textContent = 'SIGN IN';
+    }
   }
 });
 document.getElementById('apaaTogglePassword').addEventListener('click', function() {
@@ -4068,129 +4688,7 @@ apaaShowLogin();
 
 
 
-// APAA live mouse-following eyes — coordinates are calculated in each eye group's
-// own SVG coordinate system, including character animations and responsive scaling.
-(() => {
-  const svg = document.getElementById('character-svg');
-  if (!svg) return;
-
-  const pupilIds = [
-    'purple-pupil-1', 'purple-pupil-2',
-    'black-pupil-1', 'black-pupil-2',
-    'yellow-pupil-1', 'yellow-pupil-2',
-    'orange-pupil-1', 'orange-pupil-2'
-  ];
-
-  const eyes = pupilIds.map(id => {
-    const pupil = document.getElementById(id);
-    if (!pupil) return null;
-
-    const white = pupil.previousElementSibling;
-    const eyeGroup = pupil.parentElement;
-    if (!white || white.tagName.toLowerCase() !== 'circle' || !eyeGroup) return null;
-
-    const baseX = Number(pupil.getAttribute('cx'));
-    const baseY = Number(pupil.getAttribute('cy'));
-    const pupilRadius = Number(pupil.getAttribute('r')) || 2;
-    const eyeRadius = Number(white.getAttribute('r')) || 8;
-
-    return {
-      pupil,
-      eyeGroup,
-      baseX,
-      baseY,
-      maxTravel: Math.max(1.5, eyeRadius - pupilRadius - 1),
-      x: 0, y: 0,
-      targetX: 0, targetY: 0
-    };
-  }).filter(Boolean);
-
-  if (!eyes.length) {
-    console.warn('APAA eye tracking: no pupil elements were found.');
-    return;
-  }
-
-  let pointerX = window.innerWidth / 2;
-  let pointerY = window.innerHeight / 2;
-  let frame = 0;
-
-  function setPointer(event) {
-    if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
-    pointerX = event.clientX;
-    pointerY = event.clientY;
-    if (!frame) frame = requestAnimationFrame(updateGaze);
-  }
-
-  function updateGaze() {
-    frame = 0;
-
-    eyes.forEach(eye => {
-      // Use the eye group's own matrix so the gaze remains accurate when the
-      // character floats, rotates, or scales on different screen sizes.
-      const matrix = eye.eyeGroup.getScreenCTM();
-      if (!matrix) return;
-
-      let localPointer;
-      try {
-        const point = svg.createSVGPoint();
-        point.x = pointerX;
-        point.y = pointerY;
-        localPointer = point.matrixTransform(matrix.inverse());
-      } catch (_) {
-        return;
-      }
-
-      const dx = localPointer.x - eye.baseX;
-      const dy = localPointer.y - eye.baseY;
-      const distance = Math.hypot(dx, dy) || 1;
-      const travel = Math.min(eye.maxTravel, distance);
-      eye.targetX = (dx / distance) * travel;
-      eye.targetY = (dy / distance) * travel;
-    });
-
-    // Smoothly ease every pupil toward its target on each animation frame.
-    let stillMoving = false;
-    eyes.forEach(eye => {
-      eye.x += (eye.targetX - eye.x) * 0.32;
-      eye.y += (eye.targetY - eye.y) * 0.32;
-
-      if (Math.abs(eye.targetX - eye.x) > 0.08 ||
-          Math.abs(eye.targetY - eye.y) > 0.08) {
-        stillMoving = true;
-      }
-
-      eye.pupil.setAttribute(
-        'transform',
-        `translate(${eye.x.toFixed(2)} ${eye.y.toFixed(2)})`
-      );
-    });
-
-    if (stillMoving) frame = requestAnimationFrame(updateGaze);
-  }
-
-  // Capture at document level so tracking continues over form controls,
-  // buttons, and both panels of the login page.
-  document.addEventListener('pointermove', setPointer, { passive: true, capture: true });
-  document.addEventListener('mousemove', setPointer, { passive: true, capture: true });
-  document.addEventListener('touchmove', event => {
-    if (event.touches && event.touches.length) setPointer(event.touches[0]);
-  }, { passive: true, capture: true });
-
-  window.addEventListener('resize', () => {
-    if (!frame) frame = requestAnimationFrame(updateGaze);
-  }, { passive: true });
-
-  // Recalculate after the login gate is shown or hidden.
-  const gate = document.getElementById('apaaLoginGate');
-  if (gate && window.MutationObserver) {
-    new MutationObserver(() => {
-      if (!frame) frame = requestAnimationFrame(updateGaze);
-    }).observe(gate, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
-  }
-
-  // Start with a visible gaze and continuously refresh while the pointer moves.
-  updateGaze();
-})();
+/* Mouse tracking is initialized by the single consolidated handler near </body>. */
 
 initializeNewReceipt();
 handlePaymentModeChange();
@@ -4298,6 +4796,168 @@ if (el('remarksInput')) {
   }
 }
 
+
+
+/* ===== APAA premium login motion refinement (additive; preserves layout) ===== */
+#apaaLoginGate {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(208,165,47,.20), transparent 31%),
+    radial-gradient(ellipse at 88% 82%, rgba(30,84,136,.13), transparent 34%),
+    linear-gradient(135deg,#edf2f8 0%,#faf9f5 50%,#e8eef6 100%);
+}
+#apaaLoginGate::before,
+#apaaLoginGate::after {
+  content:"";
+  position:fixed;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:50%;
+}
+#apaaLoginGate::before {
+  width:min(52vw,620px); aspect-ratio:1;
+  top:-25%; left:-12%;
+  border:1px solid rgba(208,165,47,.16);
+  box-shadow:0 0 0 34px rgba(208,165,47,.025),0 0 0 78px rgba(208,165,47,.018);
+  animation:apaaAmbientOrbit 28s linear infinite;
+}
+#apaaLoginGate::after {
+  width:min(44vw,520px); aspect-ratio:1;
+  right:-13%; bottom:-30%;
+  border:1px solid rgba(18,59,104,.12);
+  box-shadow:0 0 0 28px rgba(18,59,104,.025),0 0 0 66px rgba(18,59,104,.018);
+  animation:apaaAmbientOrbit 34s linear infinite reverse;
+}
+@keyframes apaaAmbientOrbit { to { transform:rotate(360deg); } }
+
+.apaa-login-layout {
+  position:relative;
+  box-shadow:0 30px 95px rgba(17,43,73,.17),0 5px 18px rgba(17,43,73,.05);
+  transition:box-shadow .45s ease, transform .45s ease;
+}
+.apaa-login-layout::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border:1px solid rgba(255,255,255,.75);
+  border-radius:inherit;
+  pointer-events:none;
+}
+.apaa-login-layout:hover {
+  box-shadow:0 36px 105px rgba(17,43,73,.20),0 8px 24px rgba(17,43,73,.06);
+}
+.apaa-login-visual {
+  background:
+    radial-gradient(ellipse at 50% 52%,rgba(255,255,255,.98) 0 34%,rgba(246,244,250,.96) 70%),
+    linear-gradient(145deg,#f5f3f8,#eef2f8);
+}
+.apaa-login-visual::before { animation:apaaRingPulse 8s ease-in-out infinite; }
+.apaa-login-visual::after { animation:apaaRingPulse 8s 1.2s ease-in-out infinite reverse; }
+@keyframes apaaRingPulse {
+  0%,100% { opacity:.45; scale:.96; }
+  50% { opacity:1; scale:1.035; }
+}
+.apaa-login-brand {
+  animation:apaaBrandReveal .85s .18s cubic-bezier(.2,.8,.2,1) both;
+}
+.apaa-login-logo {
+  filter:drop-shadow(0 4px 5px rgba(18,59,104,.10));
+  animation:apaaLogoFloat 5s ease-in-out infinite;
+}
+@keyframes apaaBrandReveal {
+  from { opacity:0; transform:translateY(-12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes apaaLogoFloat {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-3px); }
+}
+.apaa-art-stage { animation:apaaArtAppear 1s .2s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes apaaArtAppear {
+  from { opacity:0; transform:translate(-50%,-46%) scale(.94); }
+  to { opacity:1; transform:translate(-50%,-50%) scale(1); }
+}
+.apaa-art-glow { filter:blur(1px); }
+.apaa-floating-dot { box-shadow:0 0 16px currentColor; }
+.apaa-login-caption {
+  animation:apaaCaptionIn .8s .65s ease both;
+}
+@keyframes apaaCaptionIn {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.apaa-login-title {
+  animation:apaaTitleReveal .75s .35s cubic-bezier(.2,.8,.2,1) both;
+}
+.apaa-login-subtitle { animation:apaaTitleReveal .75s .48s both; }
+.apaa-login-heading { animation:apaaTitleReveal .7s .58s both; }
+.apaa-login-intro { animation:apaaTitleReveal .7s .68s both; }
+@keyframes apaaTitleReveal {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.apaa-login-field {
+  animation:apaaFieldReveal .65s ease both;
+}
+.apaa-login-field:nth-of-type(1) { animation-delay:.72s; }
+.apaa-login-field:nth-of-type(2) { animation-delay:.84s; }
+@keyframes apaaFieldReveal {
+  from { opacity:0; transform:translateX(12px); }
+  to { opacity:1; transform:translateX(0); }
+}
+.apaa-login-field input {
+  transition:border-color .25s,box-shadow .25s,background .25s,transform .25s;
+}
+.apaa-login-field input:focus {
+  transform:translateY(-1px);
+  box-shadow:0 0 0 4px rgba(189,150,62,.12),0 6px 18px rgba(18,59,104,.06);
+}
+.apaa-input-icon { transition:stroke .2s,transform .2s; }
+.apaa-input-icon-wrap:focus-within .apaa-input-icon {
+  stroke:#bd963e;
+  transform:scale(1.08);
+}
+.apaa-login-submit {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  animation:apaaButtonReveal .7s .95s ease both;
+}
+.apaa-login-submit::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-60%; left:-75%;
+  width:45%; height:220%;
+  transform:rotate(22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transition:left .7s ease;
+}
+.apaa-login-submit:hover::before { left:135%; }
+.apaa-login-submit:active { transform:translateY(0) scale(.985); }
+@keyframes apaaButtonReveal {
+  from { opacity:0; transform:translateY(9px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.apaa-login-foot { animation:apaaTitleReveal .7s 1.05s both; }
+.apaa-login-error:not(:empty) { animation:apaaLoginErrorShake .35s ease; }
+@keyframes apaaLoginErrorShake {
+  0%,100% { transform:translateX(0); }
+  25% { transform:translateX(-4px); }
+  75% { transform:translateX(4px); }
+}
+.apaa-login-submit:disabled { cursor:wait; filter:saturate(.85); }
+@media (prefers-reduced-motion: reduce) {
+  #apaaLoginGate::before,#apaaLoginGate::after,
+  .apaa-login-layout,.apaa-login-brand,.apaa-login-logo,
+  .apaa-art-stage,.apaa-art-glow,.apaa-floating-dot,
+  .apaa-login-caption,.apaa-login-title,.apaa-login-subtitle,
+  .apaa-login-heading,.apaa-login-intro,.apaa-login-field,
+  .apaa-login-submit,.apaa-login-foot,.apaa-login-error:not(:empty),
+  .apaa-login-visual::before,.apaa-login-visual::after,
+  .apaa-shape { animation:none !important; transition:none !important; }
+}
+
 </style>
 <script>
 (function protectVisibleReceiptFromCasualCopying() {
@@ -4327,6 +4987,815 @@ if (el('remarksInput')) {
 })();
 </script>
 
+
+
+<style id="apaa-cursor-eyes-and-receipt-welcome-styles">
+/* Cursor-responsive pupils: only pupils move; original character artwork remains unchanged. */
+#character-svg .eye-pupil { transition: cx .11s ease-out, cy .11s ease-out; }
+#character-svg.apaa-eyes-following .eye-pupil { transition-duration: .07s; }
+#character-svg.apaa-login-celebrate .character-group { animation: apaaCharacterCelebrate .62s ease-in-out 2; }
+@keyframes apaaCharacterCelebrate { 0%,100% { translate:0 0; } 35% { translate:0 -13px; } 65% { translate:0 2px; } }
+
+/* Receipt printing transition displayed only after valid login. */
+#apaaReceiptWelcome {
+  position:fixed; inset:0; z-index:100200; display:grid; place-items:center; padding:18px;
+  background:radial-gradient(circle at 50% 42%,rgba(208,165,47,.15),transparent 34%),rgba(10,29,50,.58);
+  backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px);
+  opacity:0; visibility:hidden; transition:opacity .25s ease,visibility .25s ease;
+}
+#apaaReceiptWelcome.is-active { opacity:1; visibility:visible; }
+#apaaReceiptWelcome[hidden] { display:none !important; }
+.apaa-welcome-card {
+  width:min(410px,100%); padding:30px 28px 27px; text-align:center; border-radius:22px;
+  border:1px solid rgba(208,165,47,.35); background:linear-gradient(145deg,#fff 0%,#f8fafc 100%);
+  box-shadow:0 30px 90px rgba(4,20,39,.32); color:#123b68;
+  transform:translateY(16px) scale(.97); transition:transform .42s cubic-bezier(.2,.8,.2,1);
+}
+#apaaReceiptWelcome.is-active .apaa-welcome-card { transform:translateY(0) scale(1); }
+.apaa-printer-scene { position:relative; width:174px; height:142px; margin:0 auto 17px; }
+.apaa-printer-machine {
+  position:absolute; left:18px; right:18px; bottom:12px; height:68px; border-radius:13px 13px 10px 10px;
+  background:linear-gradient(145deg,#1b4c7b,#12345a); box-shadow:0 12px 22px rgba(18,59,104,.2);
+}
+.apaa-printer-machine:before { content:""; position:absolute; left:17px; right:17px; top:12px; height:9px; border-radius:8px; background:#0b2948; box-shadow:0 19px 0 -2px rgba(255,255,255,.15); }
+.apaa-printer-slot { position:absolute; left:39px; right:39px; bottom:67px; height:8px; border-radius:8px; background:#091f37; z-index:2; }
+.apaa-paper {
+  position:absolute; z-index:1; left:49px; top:8px; width:76px; height:94px; padding:12px 9px 8px;
+  border-radius:5px; background:#fff; border:1px solid #dce4ed; box-shadow:0 5px 13px rgba(12,36,61,.13);
+  transform:translateY(58px); animation:apaaPaperPrint 1.15s .12s cubic-bezier(.22,.72,.25,1) forwards;
+}
+.apaa-paper-brand { font:800 8px Georgia,serif; letter-spacing:.7px; color:#123b68; }
+.apaa-paper-rule { height:2px; margin:5px 0 7px; background:#d0a52f; }
+.apaa-paper-line { height:3px; margin:5px 0; border-radius:3px; background:#dce4ed; }
+.apaa-paper-line.short { width:58%; }
+.apaa-paper-total { margin-top:7px; text-align:right; font-size:7px; font-weight:800; color:#123b68; }
+@keyframes apaaPaperPrint { 0% { transform:translateY(58px); } 72% { transform:translateY(-5px); } 86% { transform:translateY(2px); } 100% { transform:translateY(0); } }
+.apaa-printer-light { position:absolute; z-index:3; left:50%; bottom:42px; width:7px; height:7px; border-radius:50%; background:#e8bd49; box-shadow:0 0 0 5px rgba(232,189,73,.13),0 0 14px #e8bd49; animation:apaaPrinterBlink .7s ease-in-out infinite alternate; }
+@keyframes apaaPrinterBlink { to { opacity:.35; box-shadow:0 0 0 2px rgba(232,189,73,.08); } }
+.apaa-welcome-check { position:absolute; z-index:4; right:24px; top:4px; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; color:#fff; background:#24835a; border:3px solid #fff; box-shadow:0 4px 12px rgba(36,131,90,.25); opacity:0; transform:scale(.35); animation:apaaWelcomeCheck .35s 1.05s ease-out forwards; }
+.apaa-welcome-check svg { width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round; }
+@keyframes apaaWelcomeCheck { 70% { transform:scale(1.16);opacity:1; } 100% { transform:scale(1);opacity:1; } }
+.apaa-welcome-eyebrow { margin:0 0 7px; color:#b58b32; font-size:10px; font-weight:800; letter-spacing:2px; }
+.apaa-welcome-card h2 { margin:0 0 7px; font:700 23px/1.2 'Playfair Display',Georgia,serif; color:#123b68; }
+.apaa-welcome-card p { margin:0; color:#718096; font-size:13px; line-height:1.5; }
+.apaa-welcome-progress { width:100%; height:4px; margin:20px 0 0; overflow:hidden; border-radius:8px; background:#e9eef4; }
+.apaa-welcome-progress span { display:block; width:0; height:100%; border-radius:8px; background:linear-gradient(90deg,#123b68,#d0a52f); animation:apaaWelcomeProgress 1.45s ease-out forwards; }
+@keyframes apaaWelcomeProgress { to { width:100%; } }
+@media(prefers-reduced-motion:reduce) {
+  #character-svg .eye-pupil { transition:none; }
+  #apaaReceiptWelcome *, #apaaReceiptWelcome *:before { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+</style>
+<div id="apaaReceiptWelcome" hidden aria-live="polite" aria-label="Preparing APAA receipt workspace">
+  <div class="apaa-welcome-card">
+    <div class="apaa-printer-scene" aria-hidden="true">
+      <div class="apaa-paper">
+        <div class="apaa-paper-brand">ALAGAPPA</div><div class="apaa-paper-rule"></div>
+        <div class="apaa-paper-line"></div><div class="apaa-paper-line short"></div>
+        <div class="apaa-paper-line"></div><div class="apaa-paper-line short"></div>
+        <div class="apaa-paper-total">FEE RECEIPT</div>
+      </div>
+      <div class="apaa-printer-slot"></div><div class="apaa-printer-machine"></div><div class="apaa-printer-light"></div>
+      <div class="apaa-welcome-check"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-9"/></svg></div>
+    </div>
+    <p class="apaa-welcome-eyebrow">ALAGAPPA PERFORMING ARTS ACADEMY</p>
+    <h2>Preparing Your Workspace</h2>
+    <p>Your fee receipt desk is getting ready…</p>
+    <div class="apaa-welcome-progress"><span></span></div>
+  </div>
+</div>
+
+<script id="apaa-receipt-welcome-script">
+(function () {
+  window.apaaPlayReceiptWelcome = async function () {
+    const overlay = document.getElementById('apaaReceiptWelcome');
+    if (!overlay) return;
+    const paper = overlay.querySelector('.apaa-paper');
+    const progress = overlay.querySelector('.apaa-welcome-progress span');
+    const check = overlay.querySelector('.apaa-welcome-check');
+    overlay.hidden = false;
+    // Restart the short print sequence on every successful login.
+    [paper,progress,check].forEach(el => { if (el) { el.style.animation='none'; void el.offsetWidth; el.style.animation=''; } });
+    void overlay.offsetWidth;
+    overlay.classList.add('is-active');
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    await new Promise(resolve => setTimeout(resolve,reduced ? 220 : 1550));
+    overlay.classList.remove('is-active');
+    await new Promise(resolve => setTimeout(resolve,260));
+    overlay.hidden = true;
+  };
+})();
+</script>
+
+
+<style id="apaa-character-personality-motion">
+/* Character personality: gentle independent blinks, expressions and focus reactions. */
+#character-svg #purple-eyes,
+#character-svg #black-eyes,
+#character-svg #yellow-eyes,
+#character-svg #orange-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#character-svg #purple-eyes { animation: apaaPurpleBlink 5.8s infinite; }
+#character-svg #black-eyes { animation: apaaBlackBlink 7.1s 1.2s infinite; }
+#character-svg #yellow-eyes { animation: apaaYellowBlink 6.4s 2.1s infinite; }
+#character-svg #orange-eyes { animation: apaaOrangeBlink 4.9s .8s infinite; }
+@keyframes apaaPurpleBlink {
+  0%, 43%, 45%, 100% { transform:scaleY(1); }
+  44% { transform:scaleY(.10); }
+}
+@keyframes apaaBlackBlink {
+  0%, 58%, 60%, 100% { transform:scaleY(1); }
+  59% { transform:scaleY(.12); }
+}
+@keyframes apaaYellowBlink {
+  0%, 34%, 36%, 100% { transform:scaleY(1); }
+  35% { transform:scaleY(.12); }
+}
+@keyframes apaaOrangeBlink {
+  0%, 68%, 70%, 100% { transform:scaleY(1); }
+  69% { transform:scaleY(.10); }
+}
+/* Username focus: characters become attentive and glance toward the form. */
+.apaa-art-stage.is-username-focus #character-svg .eye-pupil {
+  transform:translate(2.5px,-.3px);
+}
+.apaa-art-stage.is-username-focus #purple-character { filter:drop-shadow(0 4px 5px rgba(108,92,231,.12)); }
+/* Password focus: yellow character playfully closes its eyes and peeks sideways. */
+.apaa-art-stage.is-password-focus #character-svg #yellow-eyes {
+  animation:none;
+  transform:scaleY(.08);
+  transition:transform .22s ease;
+}
+.apaa-art-stage.is-password-focus #yellow-character {
+  transform:translateX(5px) rotate(2deg);
+}
+.apaa-art-stage.is-password-focus #character-svg #purple-eyes,
+.apaa-art-stage.is-password-focus #character-svg #black-eyes,
+.apaa-art-stage.is-password-focus #character-svg #orange-eyes {
+  animation-play-state:paused;
+}
+/* Small smile response while typing. */
+.apaa-art-stage.is-typing #black-mouth,
+.apaa-art-stage.is-typing #orange-mouth {
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:scale(1.12,1.18);
+  transition:transform .2s ease;
+}
+.apaa-art-stage.is-login-success #character-svg .character-group {
+  animation:apaaCharacterCelebrate .62s ease-in-out 2;
+}
+#character-svg #purple-character,
+#character-svg #black-character,
+#character-svg #yellow-character,
+#character-svg #orange-character { will-change:translate,transform; }
+@media (prefers-reduced-motion:reduce) {
+  #character-svg #purple-eyes,#character-svg #black-eyes,
+  #character-svg #yellow-eyes,#character-svg #orange-eyes {
+    animation:none!important;
+  }
+  .apaa-art-stage.is-password-focus #character-svg #yellow-eyes { transition:none; }
+}
+</style>
+<script id="apaa-character-personality-script">
+(function () {
+  const stage = document.querySelector('.apaa-art-stage');
+  const svg = document.getElementById('character-svg');
+  const username = document.getElementById('apaaLoginUsername');
+  const password = document.getElementById('apaaLoginPassword');
+  const form = document.getElementById('apaaLoginForm');
+  if (!stage || !svg) return;
+
+  function clearFocusStates() {
+    stage.classList.remove('is-username-focus','is-password-focus','is-typing','is-login-success');
+  }
+  if (username) {
+    username.addEventListener('focus', () => {
+      stage.classList.remove('is-password-focus');
+      stage.classList.add('is-username-focus');
+    });
+    username.addEventListener('input', () => stage.classList.toggle('is-typing', !!username.value));
+    username.addEventListener('blur', () => {
+      stage.classList.remove('is-username-focus','is-typing');
+    });
+  }
+  if (password) {
+    password.addEventListener('focus', () => {
+      stage.classList.remove('is-username-focus','is-typing');
+      stage.classList.add('is-password-focus');
+    });
+    password.addEventListener('input', () => stage.classList.toggle('is-typing', !!password.value));
+    password.addEventListener('blur', () => {
+      stage.classList.remove('is-password-focus','is-typing');
+    });
+  }
+  if (form) {
+    form.addEventListener('submit', () => {
+      // Brief success choreography is only played after the existing credential check succeeds.
+      const submit = form.querySelector('.apaa-login-submit');
+      if (submit) submit.addEventListener('click', function successCue() {
+        const error = document.getElementById('apaaLoginError');
+        window.setTimeout(() => {
+          if (error && !error.textContent.trim()) {
+            stage.classList.add('is-login-success');
+            svg.classList.add('apaa-login-celebrate');
+            window.setTimeout(() => {
+              stage.classList.remove('is-login-success');
+              svg.classList.remove('apaa-login-celebrate');
+              clearFocusStates();
+            }, 1450);
+          }
+        }, 560);
+      }, {once:true});
+    }, true);
+  }
+})();
+</script>
+
+
+<style id="apaa-latest-eye-body-polish">
+/* Premium glossy eyes: crisp sclera, luminous pupils and gentle depth. */
+#character-svg #purple-eyes > circle:not(.eye-pupil),
+#character-svg #black-eyes > circle:not(.eye-pupil),
+#character-svg #orange-eyes > circle:not(.eye-pupil) {
+  filter:drop-shadow(0 2px 2px rgba(16,35,58,.16));
+}
+#character-svg .eye-pupil {
+  stroke:rgba(255,255,255,.92);
+  stroke-width:1.15;
+  paint-order:stroke fill;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.24));
+  transition:cx .12s cubic-bezier(.2,.8,.2,1),cy .12s cubic-bezier(.2,.8,.2,1);
+}
+#character-svg #yellow-eyes .eye-pupil {
+  stroke:rgba(255,255,255,.78);
+  stroke-width:.8;
+}
+/* A tiny specular shine makes each eye feel polished and dimensional. */
+#character-svg #purple-eyes,
+#character-svg #black-eyes,
+#character-svg #yellow-eyes,
+#character-svg #orange-eyes {
+  filter:drop-shadow(0 1px 1px rgba(18,40,65,.08));
+}
+/* More expressive, elastic body movement while preserving the original shapes. */
+#character-svg #purple-character { animation:apaaBodySwayPurple 4.8s ease-in-out infinite; }
+#character-svg #black-character { animation:apaaBodySwayBlack 4.15s ease-in-out infinite; }
+#character-svg #yellow-character { animation:apaaBodySwayYellow 4.55s ease-in-out infinite; }
+#character-svg #orange-character { animation:apaaBodySwayOrange 4.35s ease-in-out infinite; }
+@keyframes apaaBodySwayPurple {
+  0%,100% { translate:0 0; rotate:0deg; }
+  24% { translate:-1px -3px; rotate:-1.5deg; }
+  52% { translate:1px -10px; rotate:1.1deg; }
+  78% { translate:0 -4px; rotate:-.5deg; }
+}
+@keyframes apaaBodySwayBlack {
+  0%,100% { translate:0 0; rotate:0deg; }
+  30% { translate:1px -3px; rotate:1.1deg; }
+  58% { translate:0 -8px; rotate:-1.2deg; }
+  82% { translate:-1px -2px; rotate:.4deg; }
+}
+@keyframes apaaBodySwayYellow {
+  0%,100% { translate:0 0; rotate:0deg; }
+  28% { translate:1px -2px; rotate:2deg; }
+  55% { translate:0 -9px; rotate:-1.8deg; }
+  82% { translate:-1px -3px; rotate:1deg; }
+}
+@keyframes apaaBodySwayOrange {
+  0%,100% { translate:0 0; rotate:0deg; }
+  32% { translate:-1px -2px; rotate:-1.6deg; }
+  60% { translate:1px -6px; rotate:1.3deg; }
+  84% { translate:0 -2px; rotate:-.5deg; }
+}
+/* Small personality response when the pointer approaches the art. */
+.apaa-art-stage.is-pointer-near #character-svg .character-group {
+  transition:filter .25s ease;
+}
+.apaa-art-stage.is-pointer-near #purple-character { filter:drop-shadow(0 5px 7px rgba(108,92,231,.15)); }
+.apaa-art-stage.is-pointer-near #yellow-character { filter:drop-shadow(0 5px 7px rgba(251,191,36,.18)); }
+#character-svg.apaa-eyes-following .eye-pupil { transition-duration:.075s; }
+@media (prefers-reduced-motion:reduce) {
+  #character-svg #purple-character,#character-svg #black-character,
+  #character-svg #yellow-character,#character-svg #orange-character {
+    animation:none!important;
+  }
+  #character-svg .eye-pupil { transition:none!important; }
+}
+</style>
+
+
+
+
+
+
+
+
+
+
+<style id="apaa-single-mouse-gaze-style">
+#character-svg .eye-pupil {
+  transition: cx .08s linear, cy .08s linear !important;
+}
+</style>
+<script id="apaa-single-mouse-gaze">
+(function () {
+  function init() {
+    const svg = document.getElementById('character-svg');
+    if (!svg || svg.dataset.singleGazeReady === '1') return;
+    svg.dataset.singleGazeReady = '1';
+
+    const pupils = [
+      {id:'purple-pupil-1',x:185,y:170,r:5,limit:4.4},
+      {id:'purple-pupil-2',x:215,y:170,r:5,limit:4.4},
+      {id:'black-pupil-1',x:252,y:215,r:5,limit:4.8},
+      {id:'black-pupil-2',x:282,y:215,r:5,limit:4.8},
+      {id:'yellow-pupil-1',x:326,y:254,r:3.5,limit:2.2},
+      {id:'yellow-pupil-2',x:351,y:254,r:3.5,limit:2.2},
+      {id:'orange-pupil-1',x:126,y:329,r:3.5,limit:2.4},
+      {id:'orange-pupil-2',x:166,y:329,r:3.5,limit:2.4}
+    ].map(item => ({...item,el:document.getElementById(item.id),cx:item.x,cy:item.y}))
+     .filter(item => item.el);
+
+    if (!pupils.length) return;
+
+    let pointerX = window.innerWidth / 2;
+    let pointerY = window.innerHeight / 2;
+    let raf = 0;
+
+    function onMove(event) {
+      if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (!raf) raf = requestAnimationFrame(render);
+    }
+
+    function render() {
+      raf = 0;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      // Convert screen cursor coordinates into the SVG's 500 x 420 viewBox.
+      const cursorX = (pointerX - rect.left) * 500 / rect.width;
+      const cursorY = (pointerY - rect.top) * 420 / rect.height;
+      let moving = false;
+
+      pupils.forEach(p => {
+        const dx = cursorX - p.x;
+        const dy = cursorY - p.y;
+        const distance = Math.hypot(dx,dy) || 1;
+        const amount = Math.min(p.limit,distance);
+        const targetX = p.x + dx / distance * amount;
+        const targetY = p.y + dy / distance * amount;
+
+        p.cx += (targetX - p.cx) * .38;
+        p.cy += (targetY - p.cy) * .38;
+        p.el.setAttribute('cx',p.cx.toFixed(2));
+        p.el.setAttribute('cy',p.cy.toFixed(2));
+
+        if (Math.abs(targetX-p.cx)>.05 || Math.abs(targetY-p.cy)>.05) moving = true;
+      });
+
+      if (moving) raf = requestAnimationFrame(render);
+    }
+
+    // One listener only; works over the full document, including form controls.
+    document.addEventListener('pointermove',onMove,{passive:true,capture:true});
+    document.addEventListener('mousemove',onMove,{passive:true,capture:true});
+    window.addEventListener('resize',() => { if (!raf) raf=requestAnimationFrame(render); },{passive:true});
+    window.addEventListener('blur',() => {
+      pointerX = rectCenterX();
+      pointerY = rectCenterY();
+      if (!raf) raf=requestAnimationFrame(render);
+    });
+
+    function rectCenterX() {
+      const r=svg.getBoundingClientRect(); return r.left+r.width/2;
+    }
+    function rectCenterY() {
+      const r=svg.getBoundingClientRect(); return r.top+r.height/2;
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded',init,{once:true});
+  } else {
+    init();
+  }
+})();
+</script>
+
+
+<div id="apaaClearRecordsPasswordModal" class="apaa-clear-password-overlay" hidden aria-hidden="true">
+  <section class="apaa-clear-password-card" role="dialog" aria-modal="true" aria-labelledby="apaaClearRecordsTitle">
+    <div class="apaa-clear-password-icon" aria-hidden="true">🔒</div>
+    <p class="apaa-clear-password-eyebrow">APAA • STUDENT LEDGER</p>
+    <h2 id="apaaClearRecordsTitle">Password required</h2>
+    <p class="apaa-clear-password-description">Enter the authorised password to clear all saved receipt records.</p>
+    <label class="apaa-clear-password-label" for="apaaClearRecordsPassword">Confirmation password</label>
+    <input id="apaaClearRecordsPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter password" maxlength="64">
+    <p id="apaaClearRecordsPasswordError" class="apaa-clear-password-error" role="alert" hidden></p>
+    <div class="apaa-clear-password-actions">
+      <button type="button" class="apaa-clear-cancel" id="apaaClearRecordsCancel">Cancel</button>
+      <button type="button" class="apaa-clear-confirm" id="apaaClearRecordsConfirm">Verify &amp; Clear</button>
+    </div>
+    <p class="apaa-clear-password-footnote">Records are cleared only after password verification and final confirmation.</p>
+  </section>
+</div>
+<style id="apaa-clear-records-password-style">
+.apaa-clear-password-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,27,45,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:apaaClearFadeIn .18s ease-out}
+.apaa-clear-password-overlay[hidden]{display:none!important}
+.apaa-clear-password-card{width:min(100%,430px);padding:30px;border-radius:20px;background:linear-gradient(155deg,#fff,#f8fafc);border:1px solid rgba(255,255,255,.8);box-shadow:0 24px 80px rgba(9,30,55,.28);animation:apaaClearCardIn .24s cubic-bezier(.2,.8,.2,1);font-family:inherit;color:#173b63}
+.apaa-clear-password-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#fff6df;margin-bottom:16px;font-size:22px}
+.apaa-clear-password-eyebrow{margin:0 0 7px;color:#b88917;font-size:10px;font-weight:800;letter-spacing:1.6px}
+.apaa-clear-password-card h2{margin:0 0 8px;font-family:Georgia,serif;font-size:25px;color:#153e68}
+.apaa-clear-password-description{margin:0 0 22px;color:#718096;font-size:13px;line-height:1.5}
+.apaa-clear-password-label{display:block;margin-bottom:7px;font-size:12px;font-weight:700;color:#38516d}
+#apaaClearRecordsPassword{display:block;width:100%;box-sizing:border-box;height:46px;padding:0 13px;border:1px solid #d5dfeb;border-radius:10px;background:#fff;color:#183b60;font:inherit;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+#apaaClearRecordsPassword:focus{border-color:#c99b25;box-shadow:0 0 0 4px rgba(201,155,37,.14)}
+.apaa-clear-password-error{margin:9px 0 0;color:#b42318;font-size:12px;font-weight:700}
+.apaa-clear-password-error[hidden]{display:none}
+.apaa-clear-password-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.apaa-clear-password-actions button{min-height:42px;padding:0 17px;border:0;border-radius:9px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.apaa-clear-cancel{background:#edf2f7;color:#42566d}
+.apaa-clear-confirm{background:linear-gradient(110deg,#c99b25,#d9ae37);color:#fff;box-shadow:0 5px 14px rgba(174,132,22,.2)}
+.apaa-clear-password-actions button:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.apaa-clear-password-footnote{margin:17px 0 0;color:#8996a6;font-size:10px;text-align:center}
+@keyframes apaaClearFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes apaaClearCardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.apaa-clear-password-card{padding:23px 19px}.apaa-clear-password-card h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.apaa-clear-password-overlay,.apaa-clear-password-card{animation:none}}
+</style>
+<script id="apaa-clear-records-password-handler">
+(function(){
+  const ACCESS_PASSWORD='8939';
+  const modal=document.getElementById('apaaClearRecordsPasswordModal');
+  const input=document.getElementById('apaaClearRecordsPassword');
+  const error=document.getElementById('apaaClearRecordsPasswordError');
+  const cancel=document.getElementById('apaaClearRecordsCancel');
+  const verify=document.getElementById('apaaClearRecordsConfirm');
+  if(!modal||!input||!error||!cancel||!verify)return;
+  function closeModal(){modal.hidden=true;modal.setAttribute('aria-hidden','true');input.value='';error.textContent='';error.hidden=true}
+  function verifyAndClear(){
+    if(input.value!==ACCESS_PASSWORD){error.textContent='Incorrect password. Records have not been cleared.';error.hidden=false;input.value='';input.focus();return}
+    if(!window.confirm('Password verified. Permanently clear all saved student receipt records?')){closeModal();return}
+    try{localStorage.removeItem(STORAGE_KEY);updateSavedCount();renderLedger();closeModal();alert('All student receipt records have been cleared successfully.')}
+    catch(e){error.textContent='Unable to clear records. Please try again.';error.hidden=false;console.error('APAA clear records failed:',e)}
+  }
+  cancel.addEventListener('click',closeModal);
+  verify.addEventListener('click',verifyAndClear);
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();verifyAndClear()}else if(event.key==='Escape')closeModal()});
+  modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});
+})();
+</script>
+
+
+<style id="apaa-dynamic-luxury-login-background">
+/* Additive APAA dynamic background: existing login layout and components remain untouched. */
+#apaaLoginGate {
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 12% 14%,rgba(207,166,65,.22),transparent 34%),
+    radial-gradient(ellipse at 88% 82%,rgba(67,119,174,.20),transparent 38%),
+    linear-gradient(128deg,#f4f0e6 0%,#eef3f8 46%,#e8edf5 100%) !important;
+}
+#apaaLoginGate::before,
+#apaaLoginGate::after {
+  content:"";
+  position:absolute;
+  inset:-18%;
+  pointer-events:none;
+  border-radius:45%;
+}
+#apaaLoginGate::before {
+  z-index:0;
+  background:
+    radial-gradient(ellipse at 18% 28%,rgba(218,178,85,.22) 0%,rgba(218,178,85,.08) 18%,transparent 42%),
+    radial-gradient(ellipse at 78% 24%,rgba(113,151,190,.19) 0%,rgba(113,151,190,.07) 22%,transparent 45%),
+    radial-gradient(ellipse at 72% 78%,rgba(206,171,91,.16) 0%,transparent 38%),
+    radial-gradient(ellipse at 30% 82%,rgba(91,128,168,.13) 0%,transparent 40%);
+  filter:blur(20px);
+  animation:apaaAmbientAurora 19s ease-in-out infinite alternate;
+}
+#apaaLoginGate::after {
+  z-index:0;
+  inset:0;
+  border-radius:0;
+  opacity:.56;
+  background-image:
+    radial-gradient(circle,rgba(190,145,42,.52) 0 1.2px,transparent 1.8px),
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 1.7px),
+    radial-gradient(circle,rgba(40,83,128,.25) 0 1px,transparent 1.8px);
+  background-size:137px 151px,191px 173px,227px 211px;
+  background-position:12px 22px,70px 90px,120px 35px;
+  mask-image:linear-gradient(110deg,rgba(0,0,0,.8),transparent 78%);
+  animation:apaaGoldDustDrift 32s linear infinite;
+}
+#apaaLoginGate .apaa-login-layout {
+  position:relative;
+  z-index:1;
+  box-shadow:0 28px 90px rgba(17,43,73,.16),0 0 0 1px rgba(255,255,255,.42);
+}
+#apaaLoginGate .apaa-login-art-panel {
+  position:relative;
+  overflow:hidden;
+}
+#apaaLoginGate .apaa-login-art-panel::before {
+  content:"";
+  position:absolute;
+  width:72%;
+  height:72%;
+  left:14%;
+  top:12%;
+  border-radius:50%;
+  pointer-events:none;
+  background:conic-gradient(from 0deg,transparent,rgba(208,165,47,.11),transparent,rgba(89,132,180,.10),transparent);
+  filter:blur(22px);
+  animation:apaaPanelHalo 24s linear infinite;
+}
+#apaaLoginGate .apaa-login-art-panel > * {
+  position:relative;
+  z-index:1;
+}
+@keyframes apaaAmbientAurora {
+  0% {transform:translate3d(-3%,1%,0) rotate(-4deg) scale(1)}
+  50% {transform:translate3d(3%,-2%,0) rotate(3deg) scale(1.08)}
+  100% {transform:translate3d(-1%,3%,0) rotate(7deg) scale(1.03)}
+}
+@keyframes apaaGoldDustDrift {
+  0% {background-position:12px 22px,70px 90px,120px 35px;transform:translate3d(0,0,0)}
+  100% {background-position:12px -180px,70px -120px,120px -220px;transform:translate3d(1.5%,0,0)}
+}
+@keyframes apaaPanelHalo {
+  from {transform:rotate(0deg) scale(.92);opacity:.55}
+  to {transform:rotate(360deg) scale(1.08);opacity:.9}
+}
+@media(prefers-reduced-motion:reduce) {
+  #apaaLoginGate::before,#apaaLoginGate::after,
+  #apaaLoginGate .apaa-login-art-panel::before {animation:none!important}
+}
+</style>
+
+<style id="apaa-admin-centre-style">
+.apaa-admin-centre{margin:30px 0 8px;padding:25px;border:1px solid #dfe7f0;border-radius:20px;background:linear-gradient(145deg,#fbfdff,#f2f6fb);box-shadow:0 14px 38px rgba(24,55,88,.07);color:#173b60;position:relative;overflow:hidden}
+.apaa-admin-centre:before{content:"";position:absolute;width:300px;height:300px;right:-130px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(211,172,77,.14),transparent 68%);pointer-events:none}
+.apaa-admin-heading,.apaa-admin-log-head{display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative}
+.apaa-admin-kicker{font-size:9px;font-weight:900;letter-spacing:1.8px;color:#b18a2d}
+.apaa-admin-heading h2,.apaa-admin-log-head h3{margin:5px 0;color:#183d64;font-family:Georgia,serif}
+.apaa-admin-heading h2{font-size:25px}.apaa-admin-heading p{margin:5px 0 0;color:#718198;font-size:12px}
+.apaa-admin-live{font-size:9px;font-weight:900;letter-spacing:1px;color:#31836b;white-space:nowrap}.apaa-admin-live i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#36ad7c;box-shadow:0 0 0 4px rgba(54,173,124,.12);animation:apaaAdminPulse 1.8s infinite}
+.apaa-admin-tools{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:22px 0}
+.apaa-admin-tool{display:flex;align-items:flex-start;gap:13px;padding:17px;border:1px solid #e2e9f1;border-radius:15px;background:rgba(255,255,255,.88);box-shadow:0 5px 18px rgba(24,55,88,.035);min-width:0}
+.apaa-admin-tool-icon{flex:0 0 38px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f9f1db;color:#b18a2d;font-size:23px}
+.apaa-admin-tool-copy{flex:1;min-width:0}.apaa-admin-tool h3{margin:1px 0 5px;font-size:14px;color:#1b4168}.apaa-admin-tool p{margin:0 0 7px;font-size:11px;line-height:1.5;color:#718198}.apaa-admin-tool small{font-size:9px;color:#94a0af}
+.apaa-admin-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.apaa-admin-btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid #d9e2ec;border-radius:8px;background:#fff;color:#35516f;font:700 10px Arial,sans-serif;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.apaa-admin-btn:hover{transform:translateY(-2px);border-color:#c6a34d;box-shadow:0 6px 16px rgba(31,63,94,.1)}.apaa-admin-btn.primary{background:linear-gradient(110deg,#173f69,#285b88);border-color:#173f69;color:#fff}.apaa-file-label{cursor:pointer}.apaa-clear-log-btn{border-color:#e7c7c7;color:#a44a4a;background:#fffafa}.apaa-clear-log-btn:hover{border-color:#c96d6d;color:#8d2929;box-shadow:0 6px 16px rgba(160,55,55,.10)}
+.apaa-admin-log-head{margin-top:25px;padding-bottom:12px;border-bottom:1px solid #e1e8f0}.apaa-admin-log-head h3{font-size:19px}
+.apaa-admin-log-controls{display:flex;align-items:center;gap:12px}.apaa-sound-toggle{display:flex;align-items:center;gap:5px;color:#708197;font-size:10px;white-space:nowrap}
+.apaa-admin-log{max-height:300px;overflow:auto;padding:5px 2px}.apaa-admin-event{display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 7px;border-bottom:1px solid #eaf0f5;animation:apaaAdminEventIn .35s ease both}
+.apaa-admin-event-icon{width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:#edf3f9;color:#315d84;font-size:13px}
+.apaa-admin-event strong{display:block;color:#304c6b;font-size:11px}.apaa-admin-event small{display:block;margin-top:3px;color:#93a0ae;font-size:9px}.apaa-admin-event time{color:#8492a3;font-size:9px;white-space:nowrap}
+.apaa-admin-empty{text-align:center;padding:25px 10px;color:#96a3b1;font-size:11px}.apaa-admin-footnote{margin-top:12px;color:#9aa6b3;font-size:9px;line-height:1.5}
+#apaaAdminFxToast{position:fixed;right:22px;bottom:22px;z-index:100300;display:flex;align-items:center;gap:11px;max-width:min(390px,calc(100vw - 30px));padding:13px 17px;border:1px solid rgba(255,255,255,.55);border-radius:13px;background:rgba(18,48,78,.94);color:#fff;box-shadow:0 16px 45px rgba(10,30,52,.28);backdrop-filter:blur(12px);font:600 12px Arial,sans-serif;opacity:0;transform:translateY(15px) scale(.97);pointer-events:none;transition:opacity .25s,transform .25s}
+#apaaAdminFxToast.show{opacity:1;transform:translateY(0) scale(1)}#apaaAdminFxToast b{color:#e8c66e;font-size:17px}.apaa-admin-flash{animation:apaaAdminFlash .7s ease}
+@keyframes apaaAdminPulse{50%{box-shadow:0 0 0 7px rgba(54,173,124,.04);opacity:.65}}
+@keyframes apaaAdminEventIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes apaaAdminFlash{0%,100%{box-shadow:0 14px 38px rgba(24,55,88,.07)}35%{box-shadow:0 0 0 5px rgba(207,169,78,.16),0 14px 38px rgba(24,55,88,.07)}}
+@media(max-width:760px){.apaa-admin-centre{padding:17px}.apaa-admin-tools{grid-template-columns:1fr}.apaa-admin-heading,.apaa-admin-log-head{align-items:flex-start;flex-direction:column}.apaa-admin-event{grid-template-columns:27px minmax(0,1fr)}.apaa-admin-event time{grid-column:2}.apaa-admin-tool{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.apaa-admin-centre *{animation:none!important;transition:none!important}}
+</style>
+<div id="apaaAdminFxToast" role="status" aria-live="polite"><b>✦</b><span id="apaaAdminFxToastText">APAA protection active</span></div>
+
+<script id="apaa-admin-backup-activity-engine">
+(function(){
+  'use strict';
+  const BACKUP_KEY='apaa_receipt_backups_v1', ACTIVITY_KEY='apaa_admin_activity_v1';
+  const MAX_BACKUPS=10, MAX_EVENTS=300;
+  let toastTimer=null, audioContext=null;
+  const $=id=>document.getElementById(id);
+  const read=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch(error){return fallback}};
+  const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+  function safe(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+  function sound(type){
+    if(!$('apaaSoundToggle')||!$('apaaSoundToggle').checked)return;
+    try{
+      const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;
+      if(!audioContext)audioContext=new AudioCtor();if(audioContext.state==='suspended')audioContext.resume();
+      const now=audioContext.currentTime;
+      let notes=[587,740];if(type==='backup')notes=[660,880];if(type==='restore')notes=[523,659,784];if(type==='error')notes=[220,165];
+      notes.forEach((hz,index)=>{
+        const oscillator=audioContext.createOscillator(),gain=audioContext.createGain(),start=now+index*.085;
+        oscillator.type='sine';oscillator.frequency.setValueAtTime(hz,start);
+        gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.075,start+.018);gain.gain.exponentialRampToValueAtTime(.0001,start+.16);
+        oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(start);oscillator.stop(start+.18);
+      });
+    }catch(error){/* Audio may be blocked until the first user interaction. */}
+  }
+  function toast(message,type){
+    const node=$('apaaAdminFxToast');if(!node)return;
+    $('apaaAdminFxToastText').textContent=message;node.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),2800);sound(type||'success');
+  }
+  function log(action,detail,icon){
+    try{const events=read(ACTIVITY_KEY,[]);events.unshift({action,detail:detail||'',icon:icon||'•',time:new Date().toISOString()});write(ACTIVITY_KEY,events.slice(0,MAX_EVENTS));renderLog();}
+    catch(error){console.warn('APAA activity log could not be saved',error);}
+  }
+  function renderLog(){
+    const host=$('apaaActivityLog');if(!host)return;const events=read(ACTIVITY_KEY,[]);
+    if(!events.length){host.innerHTML='<div class="apaa-admin-empty">No admin activity recorded yet.</div>';return;}
+    host.innerHTML=events.slice(0,100).map(ev=>{
+      const date=new Date(ev.time),when=isNaN(date)?'Time unavailable':date.toLocaleString();
+      return `<div class="apaa-admin-event"><span class="apaa-admin-event-icon">${safe(ev.icon)}</span><div><strong>${safe(ev.action)}</strong><small>${safe(ev.detail)}</small></div><time>${safe(when)}</time></div>`;
+    }).join('');
+  }
+  function makeSnapshot(reason){
+    const records=typeof getSaved==='function'?getSaved():[];
+    const snapshot={app:'APAA Fee Receipt Generator',formatVersion:1,createdAt:new Date().toISOString(),reason,recordCount:records.length,records};
+    const backups=read(BACKUP_KEY,[]);backups.unshift(snapshot);write(BACKUP_KEY,backups.slice(0,MAX_BACKUPS));updateBackupStatus();return snapshot;
+  }
+  function updateBackupStatus(){
+    const backups=read(BACKUP_KEY,[]);
+    if($('apaaBackupCount'))$('apaaBackupCount').textContent=`${backups.length} backup snapshot${backups.length===1?'':'s'} stored on this device`;
+    if($('apaaBackupStatus'))$('apaaBackupStatus').textContent=backups[0]?`Last backup: ${new Date(backups[0].createdAt).toLocaleString()} · ${backups[0].recordCount} receipt record(s)`:'No backup created yet.';
+  }
+  function downloadJSON(data,filename){
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+  }
+  window.apaaCreateManualBackup=function(){
+    try{const snap=makeSnapshot('Manual backup');log('Manual backup created',`${snap.recordCount} receipt record(s) included`,'⬇');toast('Backup snapshot created','backup');$('apaaAdminCentre')?.classList.add('apaa-admin-flash');setTimeout(()=>$('apaaAdminCentre')?.classList.remove('apaa-admin-flash'),750);}
+    catch(error){console.error(error);toast('Backup could not be created','error');alert('Unable to create a backup. Check available browser storage.');}
+  };
+  window.apaaDownloadBackup=function(){
+    try{const snap=makeSnapshot('Download backup');downloadJSON(snap,`APAA_Receipt_Backup_${new Date().toISOString().slice(0,10)}.json`);log('Backup downloaded',`${snap.recordCount} receipt record(s) exported`,'⇩');toast('Backup file downloaded','backup');}
+    catch(error){console.error(error);toast('Backup download failed','error');alert('Could not prepare the backup file.');}
+  };
+  window.apaaExportActivityLog=function(){
+    const events=read(ACTIVITY_KEY,[]);if(!events.length){toast('There is no activity log to export','error');return;}
+    downloadJSON({app:'APAA Admin Activity Log',exportedAt:new Date().toISOString(),events},`APAA_Admin_Activity_Log_${new Date().toISOString().slice(0,10)}.json`);
+    log('Activity log exported',`${events.length} event(s)`,'⇩');toast('Activity log exported');
+  };
+  window.apaaClearActivityLog=function(){
+    const events=read(ACTIVITY_KEY,[]);
+    if(!events.length){toast('Activity log is already empty','error');return;}
+    const password=window.prompt('ADMIN VERIFICATION\\n\\nEnter the administrator password to clear the activity log:');
+    if(password===null){toast('Clear activity log cancelled','error');return;}
+    if(password!=='8939'){toast('Incorrect password — activity log unchanged','error');window.alert('Incorrect password. The activity log has not been cleared.');return;}
+    const confirmed=window.confirm(`CLEAR ADMIN ACTIVITY LOG?\\n\\n${events.length} activity entries will be archived and removed from this timeline.\\n\\nStudent Ledger records and receipt backups will NOT be deleted.\\n\\nContinue?`);
+    if(!confirmed){toast('Clear activity log cancelled','error');return;}
+    try{
+      const archiveKey='apaa_admin_activity_archive_v1';
+      const archive=read(archiveKey,[]);
+      archive.unshift({archivedAt:new Date().toISOString(),entryCount:events.length,events});
+      write(archiveKey,archive.slice(0,20));
+      write(ACTIVITY_KEY,[]);
+      log('Activity log cleared',`${events.length} previous event(s) archived safely. Student Ledger and receipt backups were not changed.`,'⌫');
+      toast('Activity log cleared safely','success');
+    }catch(error){
+      console.error('APAA activity log clear failed:',error);
+      toast('Could not clear activity log','error');
+      window.alert('Unable to clear the activity log. Existing entries have been left unchanged.');
+    }
+  };
+  function validateBackup(data){
+    if(!data||!Array.isArray(data.records))throw new Error('This is not a valid APAA backup. The records list is missing.');
+    if(data.records.length>100000)throw new Error('The backup contains too many records.');
+    if(!data.records.every(record=>record&&typeof record==='object'&&!Array.isArray(record)&&record.receiptNo!==undefined&&record.studentName!==undefined))throw new Error('The backup contains an invalid receipt record. No data was changed.');
+    return data.records;
+  }
+  $('apaaRestoreFile')?.addEventListener('change',async event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    try{
+      const data=JSON.parse(await file.text()),records=validateBackup(data);
+      const created=data.createdAt?new Date(data.createdAt).toLocaleString():'Unknown date';
+      if(!confirm(`APAA BACKUP RESTORE\n\nFile: ${file.name}\nCreated: ${created}\nRecords to restore: ${records.length}\n\nCurrent records will be replaced. A safety backup will be created first.\n\nContinue?`)){toast('Restore cancelled','error');return;}
+      makeSnapshot('Safety backup before restore');
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(records));
+      if(typeof updateSavedCount==='function')updateSavedCount();if(typeof renderLedger==='function')renderLedger();
+      log('Records restored from backup',`${records.length} receipt record(s) restored from ${file.name}`,'↻');toast('Records restored successfully','restore');
+    }catch(error){console.error('APAA restore failed:',error);toast('Restore failed — records unchanged','error');alert(error.message||'Unable to restore this backup file.');}
+    finally{event.target.value='';}
+  });
+  const originalSave=window.saveReceiptToLedger;
+  if(typeof originalSave==='function')window.saveReceiptToLedger=function(data){
+    try{makeSnapshot('Automatic backup before receipt save');}catch(error){console.warn('Pre-save backup skipped',error);}
+    const result=originalSave.apply(this,arguments);
+    log('Receipt saved',`${data.studentName||'Student'} · Receipt ${data.receiptNo||'—'} · ₹${data.amount||'0'}`,'✓');toast('Receipt safely saved to the ledger');return result;
+  };
+  const originalClear=window.clearAllRecords;
+  if(typeof originalClear==='function')window.clearAllRecords=function(){
+    try{makeSnapshot('Safety backup before clear records');}catch(error){console.warn('Pre-clear backup failed',error);}
+    log('Clear records requested','Password verification is required before deletion','⚑');return originalClear.apply(this,arguments);
+  };
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('#apaaClearRecordsConfirm'))return;
+    setTimeout(()=>{if(!localStorage.getItem(STORAGE_KEY))log('Ledger cleared','All receipt records were removed after password confirmation','⌫');},400);
+  });
+  function init(){
+    renderLog();updateBackupStatus();
+    if(!read(BACKUP_KEY,[]).length){try{makeSnapshot('Initial automatic backup');}catch(error){}}
+    log('Admin centre opened','Activity monitoring and local backup protection initialised','◈');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  setInterval(()=>{try{makeSnapshot('Scheduled automatic backup');}catch(error){}},5*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{makeSnapshot('Automatic backup on page hide');}catch(error){}}});
+})();
+</script>
+
+
+
+<!-- APAA ADDITIVE LOCAL DASHBOARD ENHANCEMENT
+     Uses the existing browser-saved receipt ledger only.
+     No Supabase, external database, cloud sync, or database authentication. -->
+<script>
+(function APAA_LocalDashboardEnhancement(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const safeRecords = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem('apaa_paid_receipts_v1') || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      return [];
+    }
+  };
+
+  function renderExtraDashboard(){
+    const all = safeRecords();
+    const now = new Date();
+    const sameDay = date => date &&
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate();
+    const sameMonth = date => date &&
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth();
+    const parsed = item => typeof apaParseReceiptDate === 'function'
+      ? (apaParseReceiptDate(item.paymentDate) || apaParseReceiptDate(item.savedAt))
+      : null;
+
+    const todayTotal = all.reduce((sum, item) =>
+      sum + (sameDay(parsed(item)) ? apaAmount(item.amount) : 0), 0);
+    const monthTotal = all.reduce((sum, item) =>
+      sum + (sameMonth(parsed(item)) ? apaAmount(item.amount) : 0), 0);
+
+    const courseTotals = new Map();
+    all.forEach(item => {
+      const name = String(item.course || 'Other').trim() || 'Other';
+      courseTotals.set(name, (courseTotals.get(name) || 0) + apaAmount(item.amount));
+    });
+    const courses = Array.from(courseTotals.entries()).sort((a, b) => b[1] - a[1]);
+
+    const setText = (id, value) => {
+      const node = $(id);
+      if (node) node.textContent = value;
+    };
+    setText('apaaStatToday', typeof apaCurrency === 'function' ? apaCurrency(todayTotal) : '₹' + todayTotal);
+    setText('apaaStatThisMonth', typeof apaCurrency === 'function' ? apaCurrency(monthTotal) : '₹' + monthTotal);
+    setText('apaaStatCourseCount', String(courses.length));
+
+    const courseHost = $('apaaCourseAnalytics');
+    if (courseHost) {
+      const max = Math.max(1, ...courses.map(item => item[1]));
+      courseHost.innerHTML = courses.length
+        ? courses.slice(0, 7).map(([name, amount]) =>
+            `<div class="apaa-course-row"><span class="apaa-course-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span><div class="apaa-course-track"><div class="apaa-course-fill" style="width:${Math.max(2, amount / max * 100)}%"></div></div><span class="apaa-course-value">${apaCurrency(amount)}</span></div>`
+          ).join('')
+        : '<div class="apaa-chart-empty">No course collection data available.</div>';
+    }
+
+    const recentHost = $('apaaRecentTransactions');
+    if (recentHost) {
+      const recent = [...all].sort((a, b) =>
+        (parsed(b)?.getTime() || 0) - (parsed(a)?.getTime() || 0)
+      ).slice(0, 6);
+      recentHost.innerHTML = recent.length
+        ? recent.map(item =>
+            `<div class="apaa-recent-item"><div><div class="apaa-recent-name">${escapeHtml(item.studentName || 'Student')}</div><div class="apaa-recent-meta">${escapeHtml(item.receiptNo || '')} · ${escapeHtml(item.paymentDate || '')} · ${escapeHtml(item.paymentMode || '')}</div></div><div class="apaa-recent-amount">${apaCurrency(apaAmount(item.amount))}</div></div>`
+          ).join('')
+        : '<div class="apaa-chart-empty">No saved transactions yet.</div>';
+    }
+  }
+
+  // Add the extra local dashboard figures after the existing dashboard renders.
+  const originalDashboard = window.renderApaAnalyticsDashboard;
+  if (typeof originalDashboard === 'function') {
+    window.renderApaAnalyticsDashboard = function(){
+      originalDashboard.apply(this, arguments);
+      renderExtraDashboard();
+    };
+  }
+
+  // Refresh once after the page has loaded.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderExtraDashboard, { once: true });
+  } else {
+    renderExtraDashboard();
+  }
+})();
+</script>
 </body>
 
 </html>
