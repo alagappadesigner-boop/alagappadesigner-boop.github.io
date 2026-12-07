@@ -3335,10 +3335,56 @@ function buildReceiptExportFilename(itemData, extension) {
   return `${firstName}_${year}_receipt_${receiptNumber}.${extension}`;
 }
 
-async function captureReceiptCanvas(itemData) {
+
+async function apaaLoadScriptOnce(url) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const timeout = setTimeout(() => {
+      script.remove();
+      reject(new Error('Timed out loading export library: ' + url));
+    }, 15000);
+    script.src = url;
+    script.async = true;
+    script.onload = () => { clearTimeout(timeout); resolve(); };
+    script.onerror = () => { clearTimeout(timeout); script.remove(); reject(new Error('Could not load export library: ' + url)); };
+    document.head.appendChild(script);
+  });
+}
+
+async function apaaEnsureExportLibraries() {
   if (typeof window.html2canvas !== 'function') {
-    throw new Error('Image export library is not available. Please refresh the page and try again.');
+    const sources = [
+      'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+      'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+    ];
+    let loaded = false;
+    for (const url of sources) {
+      try {
+        await apaaLoadScriptOnce(url);
+        if (typeof window.html2canvas === 'function') { loaded = true; break; }
+      } catch (error) {}
+    }
+    if (!loaded) throw new Error('Receipt image export library could not load. Check your internet connection and retry.');
   }
+
+  if (!window.jspdf?.jsPDF) {
+    const sources = [
+      'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+      'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+    ];
+    let loaded = false;
+    for (const url of sources) {
+      try {
+        await apaaLoadScriptOnce(url);
+        if (window.jspdf?.jsPDF) { loaded = true; break; }
+      } catch (error) {}
+    }
+    if (!loaded) throw new Error('PDF library could not load. Check your internet connection and retry.');
+  }
+}
+
+async function captureReceiptCanvas(itemData) {
+  await apaaEnsureExportLibraries();
 
   const original = document.querySelector('.sheet');
   if (!original) throw new Error('The receipt layout could not be found.');
@@ -3750,29 +3796,28 @@ async function captureReceiptCanvas(itemData) {
 }
 
 async function generateProfessionalPNG(itemData) {
-  // Always render the selected receipt record. Never download the embedded
-  // sample receipt artwork, which contains the default Alagappa Designer data.
-  const canvas = await captureReceiptCanvas(itemData);
-  const blob = await new Promise((resolve, reject) => {
-    canvas.toBlob(result => {
-      if (result) resolve(result);
-      else reject(new Error('Could not create the selected receipt PNG.'));
-    }, 'image/png');
-  });
+  // Download the original uploaded PNG byte-for-byte. Do not capture the DOM,
+  // receipt preview, or html2canvas output for this action.
+  const blob = getOriginalReceiptPNGBlob();
   const filename = buildReceiptExportFilename(itemData, 'png');
   triggerBlobDownload(blob, filename);
   return { blob, filename };
 }
 
 async function generateProfessionalPDF(itemData, options = {}) {
-  if (!window.jspdf || !window.jspdf.jsPDF) {
-    throw new Error('PDF library could not be loaded. Please refresh the page and try again.');
+  await apaaEnsureExportLibraries();
+
+  if (!itemData || typeof itemData !== 'object') {
+    throw new Error('The selected receipt record is missing.');
   }
 
-  // Use the same record-specific renderer as PNG so every ledger row exports
-  // its own student, payment, receipt number and date.
   const canvas = await captureReceiptCanvas(itemData);
-  const imageData = canvas.toDataURL('image/png');
+  if (!canvas || !canvas.width || !canvas.height) {
+    throw new Error('The selected receipt could not be rendered.');
+  }
+
+  // JPEG keeps the full-page receipt compact and avoids oversized PNG embedding.
+  const imageData = canvas.toDataURL('image/jpeg', 0.94);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({
     orientation: 'landscape',
@@ -3795,12 +3840,16 @@ async function generateProfessionalPDF(itemData, options = {}) {
     subject: `Fee receipt for ${itemData.studentName || 'student'}`,
     creator: 'Alagappa Performing Arts Academy'
   });
-  pdf.addImage(imageData, 'PNG', x, y, imageWidth, imageHeight, undefined, 'FAST');
+  pdf.addImage(imageData, 'JPEG', x, y, imageWidth, imageHeight, undefined, 'FAST');
 
   const filename = buildReceiptExportFilename(itemData, 'pdf');
   const blob = pdf.output('blob');
+  if (!(blob instanceof Blob) || blob.size < 1000) {
+    throw new Error('The PDF file was generated empty. Please try again.');
+  }
   if (options.returnBlob) return { blob, filename, pdf };
-  pdf.save(filename);
+
+  triggerBlobDownload(blob, filename);
   return { blob, filename, pdf };
 }
 
@@ -4255,13 +4304,16 @@ function clearAllRecords() {
 function renderLedger() {
   renderApaAnalyticsDashboard();
   const container = el('ledgerList');
+  if (!container) return;
   const query = (el('ledgerSearchInput')?.value || '').toLowerCase().trim();
   const saved = getSaved();
 
-  const filtered = saved.filter(item => {
-    const nameMatch = (item.studentName || '').toLowerCase().includes(query);
-    const phoneMatch = (item.phone || '').toLowerCase().includes(query);
-    const receiptMatch = (item.receiptNo || '').toLowerCase().includes(query);
+  // Preserve each record's true storage index while filtering. Do not look up
+  // a record by receipt number because duplicate/legacy numbers can misselect.
+  const filtered = saved.map((item, index) => ({ item, index })).filter(({ item }) => {
+    const nameMatch = String(item.studentName || '').toLowerCase().includes(query);
+    const phoneMatch = String(item.phone || '').toLowerCase().includes(query);
+    const receiptMatch = String(item.receiptNo || '').toLowerCase().includes(query);
     return nameMatch || phoneMatch || receiptMatch;
   });
 
@@ -4270,23 +4322,20 @@ function renderLedger() {
     return;
   }
 
-  container.innerHTML = filtered.map((item) => {
-    const originalIndex = saved.findIndex(r => r.receiptNo === item.receiptNo);
-    return `
-      <div class="ledger-row">
-        <div class="ledger-meta">
-          <span class="student-name">${escapeHtml(item.studentName)}</span>
-          <span class="dash">—</span>
-          <span class="receipt-num">Receipt No. ${escapeHtml(item.receiptNo)}</span>
-        </div>
-        <div class="ledger-download-actions">
-          <button class="btn btn-primary btn-small" type="button" onclick="viewApaStudentStatement(${originalIndex})">Statement</button>
-          <button class="btn btn-primary btn-small" type="button" onclick="downloadSpecificPNG(${originalIndex})">PNG</button>
-          <button class="btn btn-secondary btn-small" type="button" onclick="downloadSpecificPDF(${originalIndex})">PDF</button>
-        </div>
+  container.innerHTML = filtered.map(({ item, index }) => `
+    <div class="ledger-row" data-receipt-index="${index}">
+      <div class="ledger-meta">
+        <span class="student-name">${escapeHtml(item.studentName || 'Student')}</span>
+        <span class="dash">—</span>
+        <span class="receipt-num">Receipt No. ${escapeHtml(item.receiptNo || '')}</span>
       </div>
-    `;
-  }).join('');
+      <div class="ledger-download-actions">
+        <button class="btn btn-primary btn-small" type="button" onclick="viewApaStudentStatement(${index})">Statement</button>
+        <button class="btn btn-primary btn-small" type="button" onclick="downloadSpecificPNG(${index})">PNG</button>
+        <button class="btn btn-secondary btn-small" type="button" onclick="downloadSpecificPDF(${index})">PDF</button>
+      </div>
+    </div>
+  `).join('');
 }
 
 function escapeHtml(str) {
@@ -4300,7 +4349,7 @@ async function downloadSpecificPNG(index) {
   try { await generateProfessionalPNG(item); }
   catch (error) {
     console.error('Ledger PNG download failed:', error);
-    alert('PNG download failed. Please try again.');
+    alert('PNG download failed: ' + (error?.message || 'Please try again.'));
   }
 }
 
@@ -4323,7 +4372,7 @@ async function downloadSpecificPDF(index) {
   try { await generateProfessionalPDF(item); }
   catch (error) {
     console.error('Ledger PDF download failed:', error);
-    alert('PDF download failed. Please try again.');
+    alert('PDF download failed: ' + (error?.message || 'Please try again.'));
   }
 }
 
