@@ -2196,6 +2196,38 @@ select option { font-size: 14px; color: #243b53; }
 .wrap.apaa-reveal + .ledger-section{animation:apaaContentReveal .5s .66s ease both}
 @media(prefers-reduced-motion:reduce){.wrap.apaa-reveal *{animation:none!important;transition:none!important}}
 
+
+/* APAA additive dashboard and animated login enhancements */
+.apaa-login-layout{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#f7f9fc 0%,#eef3f9 48%,#fffaf0 100%)}
+.apaa-login-layout::before,.apaa-login-layout::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px);opacity:.62}
+.apaa-login-layout::before{width:360px;height:360px;right:-110px;top:-120px;background:radial-gradient(circle,rgba(208,165,47,.28),rgba(208,165,47,0) 70%);animation:apaaLoginGlow 11s ease-in-out infinite alternate}
+.apaa-login-layout::after{width:420px;height:420px;left:-160px;bottom:-190px;background:radial-gradient(circle,rgba(18,59,104,.18),rgba(18,59,104,0) 70%);animation:apaaLoginGlow 14s ease-in-out infinite alternate-reverse}
+@keyframes apaaLoginGlow{from{transform:translate3d(-12px,-8px,0) scale(.92)}to{transform:translate3d(26px,20px,0) scale(1.12)}}
+.apaa-extra-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:14px 0}
+.apaa-extra-stat{background:linear-gradient(145deg,#fff,#f8fafc);border:1px solid #e4eaf1;border-radius:13px;padding:16px 17px;box-shadow:0 7px 20px rgba(18,59,104,.045)}
+.apaa-extra-stat span{display:block;color:#718096;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.apaa-extra-stat strong{display:block;color:#173b61;font-size:22px;font-weight:800;margin-top:7px;font-variant-numeric:tabular-nums}
+.apaa-extra-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:15px;margin-top:14px}
+.apaa-extra-panel{min-width:0;background:#fff;border:1px solid #e4eaf1;border-radius:13px;padding:17px;box-shadow:0 7px 20px rgba(18,59,104,.045)}
+.apaa-extra-panel h3{margin:0 0 13px;color:#173b61;font-size:14px}
+.apaa-course-row{display:grid;grid-template-columns:105px minmax(40px,1fr) auto;gap:9px;align-items:center;margin:11px 0;font-size:11px}
+.apaa-course-name{color:#5d6b7b;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apaa-course-track{height:8px;background:#edf1f5;border-radius:20px;overflow:hidden}
+.apaa-course-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#123b68,#d0a52f)}
+.apaa-course-value{color:#173b61;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apaa-recent-list{display:flex;flex-direction:column;gap:0}
+.apaa-recent-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f5}
+.apaa-recent-item:last-child{border-bottom:0}
+.apaa-recent-name{font-size:12px;font-weight:800;color:#263c54;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apaa-recent-meta{font-size:10px;color:#8290a0;margin-top:4px}
+.apaa-recent-amount{font-size:12px;font-weight:800;color:#245840;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apaa-cloud-status{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:4px 9px;border-radius:20px;background:#f1f5f9;color:#526477;font-weight:700}
+.apaa-cloud-status.is-online{background:#eaf6ef;color:#216344}
+.apaa-cloud-status.is-error{background:#fff0ed;color:#a33a2b}
+@media(max-width:760px){.apaa-extra-stat-grid{grid-template-columns:1fr 1fr}.apaa-extra-grid{grid-template-columns:1fr}.apaa-extra-stat strong{font-size:19px}}
+@media(max-width:420px){.apaa-extra-stat-grid{grid-template-columns:1fr}.apaa-course-row{grid-template-columns:85px minmax(30px,1fr) auto}}
+@media(prefers-reduced-motion:reduce){.apaa-login-layout::before,.apaa-login-layout::after{animation:none}}
+
 </style>
 <style>
 /* Final footer visibility correction: verified badge and signature stay fully visible. */
@@ -2503,6 +2535,7 @@ body.apaa-view-ledger .ledger-header{margin-top:0}
 @media(max-width:560px){.apaa-workspace-nav{gap:4px;padding:5px}.apaa-nav-tab{gap:5px;padding:8px 5px;font-size:11px;min-height:42px}.apaa-nav-tab span{width:19px;height:19px;font-size:9px}}
 </style>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -2662,11 +2695,11 @@ body.apaa-view-ledger .ledger-header{margin-top:0}
         <p class="apaa-login-intro">Sign in to access the APAA Fee Receipt Generator.</p>
         <form id="apaaLoginForm" autocomplete="on">
           <div class="apaa-login-field">
-            <label for="apaaLoginUsername">Username</label>
+            <label for="apaaLoginUsername">Staff Email</label>
             <div class="apaa-input-icon-wrap">
               <svg class="apaa-input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.5-3.5 3.3-5.5 7.2-5.5s6.7 2 7.2 5.5"/></svg>
               <input id="apaaLoginUsername" name="username" type="text"
-                     placeholder="Enter username" autocomplete="username" required>
+                     placeholder="Enter staff email" autocomplete="username" required>
             </div>
           </div>
           <div class="apaa-login-field">
@@ -2953,6 +2986,15 @@ body.apaa-view-ledger .ledger-header{margin-top:0}
           <div class="apaa-chart-title"><div><h3>Payment Mode Analytics</h3><p>Collection split by payment method</p></div><span class="apaa-chart-mark">%</span></div>
           <div id="apaaPaymentModeChart" class="apaa-mode-chart"></div>
         </article>
+      </div>
+      <div class="apaa-extra-stat-grid" aria-label="Additional collection metrics">
+        <article class="apaa-extra-stat"><span>Today's Collection</span><strong id="apaaStatToday">₹0</strong></article>
+        <article class="apaa-extra-stat"><span>This Month</span><strong id="apaaStatThisMonth">₹0</strong></article>
+        <article class="apaa-extra-stat"><span>Courses With Payments</span><strong id="apaaStatCourseCount">0</strong></article>
+      </div>
+      <div class="apaa-extra-grid">
+        <article class="apaa-extra-panel"><h3>Course-wise Collection</h3><div id="apaaCourseAnalytics"><div class="apaa-chart-empty">Course analytics will appear here.</div></div></article>
+        <article class="apaa-extra-panel"><h3>Recent Transactions</h3><div id="apaaRecentTransactions" class="apaa-recent-list"><div class="apaa-chart-empty">Recent receipts will appear here.</div></div></article>
       </div>
       <div class="apaa-dashboard-footnote" id="apaaDashboardFootnote">Analytics update automatically when a receipt is saved.</div>
     </section>
@@ -5661,6 +5703,187 @@ if (el('remarksInput')) {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
   setInterval(()=>{try{makeSnapshot('Scheduled automatic backup');}catch(error){}},5*60*1000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{makeSnapshot('Automatic backup on page hide');}catch(error){}}});
+})();
+</script>
+
+
+
+<!-- APAA ADDITIVE CENTRAL DATABASE + DASHBOARD ENHANCEMENT
+     Configure the Supabase project URL and anon key below before use.
+     Never put a Supabase service_role key in browser code. -->
+<script>
+(function APAA_CentralDatabaseAndDashboard(){
+  'use strict';
+  const CONFIG = {
+    url: 'https://YOUR-PROJECT-ID.supabase.co',
+    anonKey: 'YOUR_SUPABASE_ANON_PUBLIC_KEY',
+    table: 'apaa_receipts'
+  };
+  const isConfigured = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(CONFIG.url) &&
+    CONFIG.anonKey && !CONFIG.anonKey.includes('YOUR_SUPABASE');
+  let client = null;
+  let currentUser = null;
+  let realtimeChannel = null;
+  let syncBusy = false;
+  const storageKey = 'apaa_paid_receipts_v1';
+  const $ = id => document.getElementById(id);
+  const safeRecords = () => { try { const v=JSON.parse(localStorage.getItem(storageKey)||'[]'); return Array.isArray(v)?v:[]; } catch(e){ return []; } };
+  const setRecords = rows => { localStorage.setItem(storageKey, JSON.stringify(rows)); if(typeof updateSavedCount==='function')updateSavedCount(); if(typeof renderLedger==='function')renderLedger(); if(typeof renderApaAnalyticsDashboard==='function')renderApaAnalyticsDashboard(); };
+  const setCloudStatus = (message, state) => {
+    const foot=$('apaaDashboardFootnote');
+    if(!foot)return;
+    let status=$('apaaCloudConnectionStatus');
+    if(!status){status=document.createElement('span');status.id='apaaCloudConnectionStatus';status.className='apaa-cloud-status';foot.appendChild(status);}
+    status.className='apaa-cloud-status'+(state==='online'?' is-online':state==='error'?' is-error':'');
+    status.textContent=message;
+  };
+  const notify = message => { const error=$('apaaLoginError'); if(error)error.textContent=message; };
+  const makeClient = () => {
+    if(!window.supabase?.createClient) throw new Error('Supabase SDK could not be loaded. Check your internet connection.');
+    if(!client) client=window.supabase.createClient(CONFIG.url,CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    return client;
+  };
+  async function cloudRead(){
+    const {data,error}=await client.from(CONFIG.table).select('receipt_no,payload,updated_at').order('updated_at',{ascending:true});
+    if(error)throw error;
+    return (data||[]).map(row=>row.payload).filter(row=>row&&row.receiptNo);
+  }
+  async function cloudUpsert(record){
+    if(!client||!currentUser||!record?.receiptNo)return;
+    const row={receipt_no:String(record.receiptNo),payload:record,updated_at:new Date().toISOString(),updated_by:currentUser.id};
+    const {error}=await client.from(CONFIG.table).upsert(row,{onConflict:'receipt_no'});
+    if(error)throw error;
+  }
+  async function startRealtime(){
+    if(realtimeChannel)await client.removeChannel(realtimeChannel);
+    realtimeChannel=client.channel('apaa-receipts-live-'+currentUser.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:CONFIG.table},payload=>{
+        if(payload.eventType==='DELETE')return;
+        const incoming=payload.new?.payload;
+        if(!incoming?.receiptNo)return;
+        const rows=safeRecords();
+        const index=rows.findIndex(r=>String(r.receiptNo)===String(incoming.receiptNo));
+        if(index<0)rows.push(incoming);else rows[index]=incoming;
+        setRecords(rows);
+      }).subscribe(status=>{ if(status==='SUBSCRIBED')setCloudStatus('Central database connected','online'); });
+  }
+  async function syncInitialRecords(){
+    if(syncBusy)return;
+    syncBusy=true;
+    setCloudStatus('Connecting to central database…','');
+    try{
+      const cloudRows=await cloudRead();
+      const localRows=safeRecords();
+      const cloudMap=new Map(cloudRows.map(row=>[String(row.receiptNo),row]));
+      // First connection: migrate local records that are not already in the central database.
+      for(const local of localRows){
+        const key=String(local.receiptNo);
+        if(!cloudMap.has(key)){
+          await cloudUpsert(local);
+          cloudMap.set(key,local);
+        }
+      }
+      setRecords(Array.from(cloudMap.values()));
+      await startRealtime();
+      setCloudStatus('Central database connected · '+cloudMap.size+' receipt(s)','online');
+    }catch(error){
+      console.error('APAA central database sync failed:',error);
+      setCloudStatus('Database connection failed · '+(error.message||'Check configuration'),'error');
+      throw error;
+    }finally{syncBusy=false;}
+  }
+  async function loginWithSupabase(event){
+    if(event.target?.id!=='apaaLoginForm')return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const button=$('apaaLoginForm')?.querySelector('.apaa-login-submit');
+    const email=$('apaaLoginUsername')?.value.trim();
+    const password=$('apaaLoginPassword')?.value;
+    if(!isConfigured()){
+      notify('Central database is not configured yet. Add your Supabase Project URL and anon public key in the APAA database settings at the bottom of this file.');
+      return;
+    }
+    if(!email||!password){notify('Enter your staff email and password.');return;}
+    try{
+      if(button){button.disabled=true;button.textContent='CONNECTING…';}
+      const db=makeClient();
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      currentUser=data.user;
+      await syncInitialRecords();
+      notify('');
+      await apaaPlayReceiptWelcome();
+      const gate=$('apaaLoginGate');if(gate)gate.classList.add('is-leaving');
+      await new Promise(resolve=>setTimeout(resolve,350));
+      if(gate)gate.classList.remove('is-leaving');
+      sessionStorage.setItem('apaa_fee_portal_logged_in_v1','yes');
+      apaaShowApplication();
+    }catch(error){
+      console.error('APAA sign-in error:',error);
+      notify(error.message||'Sign-in or central database connection failed.');
+      try{if(client)await client.auth.signOut();}catch(e){}
+      currentUser=null;
+    }finally{
+      if(button){button.disabled=false;button.textContent='SIGN IN';}
+    }
+  }
+  // Capture the login submit before the legacy browser-only login handler.
+  document.addEventListener('submit',loginWithSupabase,true);
+
+  // Keep the existing receipt save path intact; mirror each saved receipt to Supabase.
+  const oldSave=window.saveReceiptToLedger;
+  if(typeof oldSave==='function')window.saveReceiptToLedger=function(data){
+    const result=oldSave.apply(this,arguments);
+    if(client&&currentUser)cloudUpsert(data).then(()=>setCloudStatus('Central database connected · changes saved','online')).catch(error=>{
+      console.error('APAA cloud receipt save failed:',error);setCloudStatus('Receipt saved on this device · cloud save failed','error');
+    });
+    return result;
+  };
+
+  // Enhance the existing dashboard using the same saved receipt objects.
+  function renderExtraDashboard(){
+    const all=safeRecords();
+    const now=new Date();
+    const sameDay=d=>d&&d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+    const sameMonth=d=>d&&d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+    const parsed=item=>typeof apaParseReceiptDate==='function'?(apaParseReceiptDate(item.paymentDate)||apaParseReceiptDate(item.savedAt)):null;
+    const todayTotal=all.reduce((sum,item)=>sum+(sameDay(parsed(item))?apaAmount(item.amount):0),0);
+    const monthTotal=all.reduce((sum,item)=>sum+(sameMonth(parsed(item))?apaAmount(item.amount):0),0);
+    const courseTotals=new Map();
+    all.forEach(item=>{const name=String(item.course||'Other').trim()||'Other';courseTotals.set(name,(courseTotals.get(name)||0)+apaAmount(item.amount));});
+    const courses=Array.from(courseTotals.entries()).sort((a,b)=>b[1]-a[1]);
+    const setText=(id,value)=>{const node=$(id);if(node)node.textContent=value;};
+    setText('apaaStatToday',typeof apaCurrency==='function'?apaCurrency(todayTotal):'₹'+todayTotal);
+    setText('apaaStatThisMonth',typeof apaCurrency==='function'?apaCurrency(monthTotal):'₹'+monthTotal);
+    setText('apaaStatCourseCount',String(courses.length));
+    const courseHost=$('apaaCourseAnalytics');
+    if(courseHost){
+      const max=Math.max(1,...courses.map(x=>x[1]));
+      courseHost.innerHTML=courses.length?courses.slice(0,7).map(([name,amount])=>`<div class="apaa-course-row"><span class="apaa-course-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span><div class="apaa-course-track"><div class="apaa-course-fill" style="width:${Math.max(2,amount/max*100)}%"></div></div><span class="apaa-course-value">${apaCurrency(amount)}</span></div>`).join(''):'<div class="apaa-chart-empty">No course collection data available.</div>';
+    }
+    const recentHost=$('apaaRecentTransactions');
+    if(recentHost){
+      const recent=[...all].sort((a,b)=>(parsed(b)?.getTime()||0)-(parsed(a)?.getTime()||0)).slice(0,6);
+      recentHost.innerHTML=recent.length?recent.map(item=>`<div class="apaa-recent-item"><div><div class="apaa-recent-name">${escapeHtml(item.studentName||'Student')}</div><div class="apaa-recent-meta">${escapeHtml(item.receiptNo||'')} · ${escapeHtml(item.paymentDate||'')} · ${escapeHtml(item.paymentMode||'')}</div></div><div class="apaa-recent-amount">${apaCurrency(apaAmount(item.amount))}</div></div>`).join(''):'<div class="apaa-chart-empty">No saved transactions yet.</div>';
+    }
+  }
+  const oldDashboard=window.renderApaAnalyticsDashboard;
+  if(typeof oldDashboard==='function')window.renderApaAnalyticsDashboard=function(){oldDashboard.apply(this,arguments);renderExtraDashboard();};
+
+  // Logout from Supabase as well as the existing local session.
+  const oldLogout=window.apaaLogout;
+  if(typeof oldLogout==='function')window.apaaLogout=function(){
+    if(client)client.auth.signOut().catch(error=>console.warn('Supabase sign-out:',error));
+    currentUser=null;if(realtimeChannel&&client)client.removeChannel(realtimeChannel);realtimeChannel=null;
+    return oldLogout.apply(this,arguments);
+  };
+
+  window.APAA_CENTRAL_DATABASE={
+    isConfigured,
+    getStatus:()=>({configured:isConfigured(),connected:!!currentUser,user:currentUser?.email||null}),
+    refresh:()=>currentUser?syncInitialRecords():Promise.reject(new Error('Please sign in first.'))
+  };
+  if(!isConfigured())console.info('APAA central database: configure CONFIG.url and CONFIG.anonKey in APAA_CentralDatabaseAndDashboard.');
 })();
 </script>
 
