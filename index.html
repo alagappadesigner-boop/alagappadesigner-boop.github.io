@@ -3750,9 +3750,15 @@ async function captureReceiptCanvas(itemData) {
 }
 
 async function generateProfessionalPNG(itemData) {
-  // Download the original uploaded PNG byte-for-byte. Do not capture the DOM,
-  // receipt preview, or html2canvas output for this action.
-  const blob = getOriginalReceiptPNGBlob();
+  // Always render the selected receipt record. Never download the embedded
+  // sample receipt artwork, which contains the default Alagappa Designer data.
+  const canvas = await captureReceiptCanvas(itemData);
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob(result => {
+      if (result) resolve(result);
+      else reject(new Error('Could not create the selected receipt PNG.'));
+    }, 'image/png');
+  });
   const filename = buildReceiptExportFilename(itemData, 'png');
   triggerBlobDownload(blob, filename);
   return { blob, filename };
@@ -3763,8 +3769,10 @@ async function generateProfessionalPDF(itemData, options = {}) {
     throw new Error('PDF library could not be loaded. Please refresh the page and try again.');
   }
 
-  // Place the original PNG directly onto one A4 landscape page. This preserves
-  // the source image rather than exporting a faded DOM/canvas preview.
+  // Use the same record-specific renderer as PNG so every ledger row exports
+  // its own student, payment, receipt number and date.
+  const canvas = await captureReceiptCanvas(itemData);
+  const imageData = canvas.toDataURL('image/png');
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({
     orientation: 'landscape',
@@ -3773,13 +3781,12 @@ async function generateProfessionalPDF(itemData, options = {}) {
     compress: true,
     putOnlyUsedFonts: true
   });
+
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
-  const sourceWidth = 2047;
-  const sourceHeight = 1447;
-  const ratio = Math.min(pageWidth / sourceWidth, pageHeight / sourceHeight);
-  const imageWidth = sourceWidth * ratio;
-  const imageHeight = sourceHeight * ratio;
+  const ratio = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+  const imageWidth = canvas.width * ratio;
+  const imageHeight = canvas.height * ratio;
   const x = (pageWidth - imageWidth) / 2;
   const y = (pageHeight - imageHeight) / 2;
 
@@ -3788,7 +3795,7 @@ async function generateProfessionalPDF(itemData, options = {}) {
     subject: `Fee receipt for ${itemData.studentName || 'student'}`,
     creator: 'Alagappa Performing Arts Academy'
   });
-  pdf.addImage(ORIGINAL_RECEIPT_IMAGE_DATA_URL, 'PNG', x, y, imageWidth, imageHeight, undefined, 'NONE');
+  pdf.addImage(imageData, 'PNG', x, y, imageWidth, imageHeight, undefined, 'FAST');
 
   const filename = buildReceiptExportFilename(itemData, 'pdf');
   const blob = pdf.output('blob');
