@@ -3358,24 +3358,36 @@ async function captureReceiptCanvas(itemData) {
   // Remove only the example values from the reference artwork. All logos,
   // labels, borders, separators, watermark placement, signature and footer
   // remain based on the supplied reference receipt.
+  // Remove the watermark only from the two information-panel bodies so it
+  // cannot sit behind student/payment text. Keep the original panel geometry.
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(66, 518, 933, 360);
+  ctx.fillRect(1062, 518, 920, 360);
+
+  // Restore the original thin row separators over the clean panel backgrounds.
+  ctx.strokeStyle = '#dce3e9';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  [609, 692, 775, 858].forEach(y => { ctx.moveTo(103, y); ctx.lineTo(965, y); });
+  [580, 639, 698, 757, 816, 875].forEach(y => { ctx.moveTo(1075, y); ctx.lineTo(1945, y); });
+  ctx.stroke();
+
+  // Clear only the reference values outside the panels.
   const masks = [
     [220,333,570,382], [1815,333,1995,382],
-    [470,535,975,600], [470,617,975,682],
-    [470,700,975,765], [470,783,975,848],
-    [1450,522,1950,580], [1450,581,1950,639],
-    [1450,640,1950,698], [1450,699,1950,757],
-    [1450,758,1950,816], [1450,817,1950,875],
     [520,935,1370,990], [520,1200,1000,1245]
   ];
   ctx.fillStyle = '#ffffff';
   masks.forEach(([x1,y1,x2,y2]) => ctx.fillRect(x1,y1,x2-x1,y2-y1));
 
-  // Restore the very faint APAA watermark across the panel area after masking
-  // sample text, so there are no white patches in the watermark.
-  ctx.save();
-  ctx.globalAlpha = 0.055;
-  ctx.drawImage(image, 48, 28, 270, 155, 690, 520, 680, 410);
-  ctx.restore();
+  // Match the pale remarks strip rather than painting a white rectangle.
+  ctx.fillStyle = '#f7f9fc';
+  ctx.fillRect(520, 935, 850, 55);
+
+  // Do not stamp a second oversized logo over the reference artwork.
+  // The supplied master image already contains the correctly positioned,
+  // low-opacity APAA watermark; retaining it avoids the doubled watermark
+  // visible behind the student and payment panels.
 
   const safe = value => String(value == null || String(value).trim() === '' ? '—' : value).trim();
   const drawFit = (text, x, baseline, maxWidth, options = {}) => {
