@@ -3359,7 +3359,14 @@ async function captureReceiptCanvas(itemData) {
   ].join(';');
 
   const clone = original.cloneNode(true);
-  clone.style.cssText += `;width:${exportWidth}px;max-width:none;margin:0;box-shadow:none;box-sizing:border-box;opacity:1!important;visibility:visible!important;filter:none!important;background:#fff!important;`;
+  // The receipt sheet is intentionally hidden while the user is viewing the
+  // Student Ledger or Dashboard. cloneNode() copies that hidden workspace class,
+  // which made html2canvas capture an empty/blank receipt when PNG was clicked
+  // from the ledger. Remove the workspace state from the export-only clone and
+  // force it to participate in layout; never change the live page's sheet.
+  clone.classList.remove('apaa-workspace-hidden');
+  clone.removeAttribute('aria-hidden');
+  clone.style.cssText += `;display:block!important;position:relative!important;left:auto!important;top:auto!important;width:${exportWidth}px;max-width:none;margin:0;box-shadow:none;box-sizing:border-box;opacity:1!important;visibility:visible!important;filter:none!important;background:#fff!important;transform:none!important;`;
 
   const setText = (id, value) => {
     const node = clone.querySelector(`#${id}`);
