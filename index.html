@@ -5083,6 +5083,46 @@ async function apaaVerifyCredential(value, stored) {
     return diff === 0;
   } catch (error) { console.error('APAA credential verification failed:', error); return false; }
 }
+
+function apaaShowFirstTimeSetup() {
+  return new Promise(resolve => {
+    const existing = document.getElementById('apaaFirstTimeSetup');
+    if (existing) existing.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'apaaFirstTimeSetup';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:18px;background:rgba(9,25,44,.68);font-family:Arial,sans-serif;';
+    overlay.innerHTML = `
+      <form id="apaaFirstTimeSetupForm" style="width:min(440px,100%);box-sizing:border-box;padding:28px;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.28);color:#183d64">
+        <h2 style="margin:0 0 8px;font-size:23px;color:#123b68">First-time security setup</h2>
+        <p style="margin:0 0 18px;color:#66788b;font-size:13px;line-height:1.5">Create a new administrator password and a separate recovery key. The old default password is no longer accepted.</p>
+        <label style="display:block;margin:12px 0 6px;font-size:12px;font-weight:700">New administrator password</label>
+        <input id="apaaSetupPassword" type="password" minlength="12" autocomplete="new-password" required style="box-sizing:border-box;width:100%;height:44px;padding:0 12px;border:1px solid #ccd7e2;border-radius:8px">
+        <label style="display:block;margin:12px 0 6px;font-size:12px;font-weight:700">Confirm administrator password</label>
+        <input id="apaaSetupConfirm" type="password" minlength="12" autocomplete="new-password" required style="box-sizing:border-box;width:100%;height:44px;padding:0 12px;border:1px solid #ccd7e2;border-radius:8px">
+        <label style="display:block;margin:12px 0 6px;font-size:12px;font-weight:700">Separate recovery key</label>
+        <input id="apaaSetupRecovery" type="password" minlength="12" autocomplete="new-password" required style="box-sizing:border-box;width:100%;height:44px;padding:0 12px;border:1px solid #ccd7e2;border-radius:8px">
+        <p id="apaaSetupError" role="alert" style="min-height:18px;margin:10px 0;color:#b34c4c;font-size:12px"></p>
+        <button type="submit" style="width:100%;height:46px;border:0;border-radius:9px;background:#174d7b;color:#fff;font-weight:800;letter-spacing:.5px;cursor:pointer">SAVE SECURITY SETTINGS</button>
+        <p style="margin:13px 0 0;color:#8793a1;font-size:10px;line-height:1.45">Keep your recovery key somewhere safe. This standalone app stores credentials in this browser only.</p>
+      </form>`;
+    document.body.appendChild(overlay);
+    const form = overlay.querySelector('#apaaFirstTimeSetupForm');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const password = overlay.querySelector('#apaaSetupPassword').value;
+      const confirm = overlay.querySelector('#apaaSetupConfirm').value;
+      const recoveryKey = overlay.querySelector('#apaaSetupRecovery').value;
+      const error = overlay.querySelector('#apaaSetupError');
+      if (password.length < 12) { error.textContent = 'Administrator password must contain at least 12 characters.'; return; }
+      if (password !== confirm) { error.textContent = 'The administrator passwords do not match.'; return; }
+      if (recoveryKey.length < 12) { error.textContent = 'Recovery key must contain at least 12 characters.'; return; }
+      overlay.remove();
+      resolve({password, recoveryKey});
+    });
+    overlay.querySelector('#apaaSetupPassword').focus();
+  });
+}
+
 async function apaaEnsureLocalCredentials() {
   let passwordHash = localStorage.getItem(APAA_PASSWORD_HASH_KEY);
   if (!passwordHash) {
@@ -5094,19 +5134,14 @@ async function apaaEnsureLocalCredentials() {
     }
   }
   if (!passwordHash) {
-    alert('APAA first-time security setup\n\nCreate a new administrator password. The old default password has been removed.');
-    const password = prompt('Create a new APAA administrator password (minimum 12 characters):');
-    if (password === null) return false;
-    if (password.length < 12) { alert('Password must contain at least 12 characters. Reload the page to try again.'); return false; }
-    const confirmPassword = prompt('Re-enter the new administrator password:');
-    if (password !== confirmPassword) { alert('Passwords do not match. Reload the page to try again.'); return false; }
-    const recoveryKey = prompt('Create a separate recovery key (minimum 12 characters). Store it safely; it cannot be recovered if lost:');
-    if (recoveryKey === null || recoveryKey.length < 12) { alert('A recovery key of at least 12 characters is required. Reload the page to try again.'); return false; }
-    localStorage.setItem(APAA_PASSWORD_HASH_KEY, await apaaHashCredential(password));
-    localStorage.setItem(APAA_RECOVERY_HASH_KEY, await apaaHashCredential(recoveryKey));
+    // Use an in-page setup dialog instead of window.prompt(). Chrome can block
+    // prompt() when it is called after an awaited operation in the login handler.
+    const setupResult = await apaaShowFirstTimeSetup();
+    if (!setupResult) return false;
+    localStorage.setItem(APAA_PASSWORD_HASH_KEY, await apaaHashCredential(setupResult.password));
+    localStorage.setItem(APAA_RECOVERY_HASH_KEY, await apaaHashCredential(setupResult.recoveryKey));
     localStorage.removeItem(APAA_LEGACY_PASSWORD_KEY);
-    alert('APAA local password setup is complete. Sign in with your new password.');
-    return true;
+    return 'setup'; // Ask the user to sign in again using the password just created.
   }
   if (!localStorage.getItem(APAA_RECOVERY_HASH_KEY)) {
     const recoveryKey = prompt('Set a new APAA recovery key (minimum 12 characters). This replaces the exposed legacy recovery PIN:');
@@ -5167,6 +5202,12 @@ document.getElementById('apaaLoginForm').addEventListener('submit', async functi
   let passwordValid = false;
   try {
     credentialsReady = await apaaEnsureLocalCredentials();
+    if (credentialsReady === 'setup') {
+      errorMessage.textContent = 'Security setup complete. Please sign in again with the new administrator password.';
+      if (submitButton) { submitButton.disabled = false; submitButton.dataset.busy = 'false'; submitButton.classList.remove('is-loading'); submitButton.textContent = 'SIGN IN'; }
+      passwordField.value = '';
+      return;
+    }
     if (credentialsReady) passwordValid = await apaaVerifyCredential(password, localStorage.getItem(APAA_PASSWORD_HASH_KEY));
   } catch (securityError) {
     console.error('APAA local security setup failed:', securityError);
