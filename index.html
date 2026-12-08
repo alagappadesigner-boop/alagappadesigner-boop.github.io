@@ -4230,8 +4230,246 @@ async function captureReceiptCanvas(itemData) {
     }
   `;
   document.head.appendChild(exactReferencePass);
+
+  // Build the export receipt using the user's supplied Fee Receipt Template.
+  // This is an export-only DOM; the live form, saved record, and ledger remain untouched.
+  const logoSrc = clone.querySelector('#logoLeftImg')?.currentSrc ||
+                  clone.querySelector('#logoLeftImg')?.src || '';
+  const signatureNode = clone.querySelector('#signatureImg');
+  const signatureSrc = signatureNode?.currentSrc || signatureNode?.src ||
+                       signatureNode?.getAttribute('data-auth-src') || '';
+  const qrSvg = clone.querySelector('.qr-box svg')?.outerHTML ||
+    '<div class="qr-placeholder"></div>';
+
+  const esc = value => escapeHtml(String(value == null || String(value).trim() === '' ? '—' : value).trim());
+  const receiptDate = itemData.receiptDate || itemData.paymentDate || '';
+  const amountRaw = String(itemData.amount ?? '').replace(/[₹,\s]/g, '');
+  const amountNum = Number(amountRaw);
+  const amountDisplay = Number.isFinite(amountNum)
+    ? '₹ ' + amountNum.toLocaleString('en-IN')
+    : '₹ ' + esc(itemData.amount);
+  let words = itemData.amountWords || itemData.amountInWords || '';
+  if (!words && Number.isFinite(amountNum) && amountNum > 0 && typeof numberWords === 'function') {
+    const rupees = Math.floor(amountNum);
+    const paise = Math.round((amountNum - rupees) * 100);
+    words = numberWords(rupees) + ' Rupees' +
+      (paise ? ' and ' + numberWords(paise) + ' Paise' : '') + ' Only';
+  }
+  const generatedAt = itemData.savedAt || new Date().toLocaleString('en-IN');
+  const transactionId = itemData.transactionId || (String(itemData.paymentMode || '').toUpperCase() === 'CASH' ? 'N/A' : '—');
+  const academyContact = `
+    <div>49, Gangadeeshwar Koil St,</div>
+    <div>Purasawalkam, Chennai - 600084</div>
+    <div>+91 73558-596403</div>
+    <div>vaishnavi@alagappaarts.com</div>`;
+  const fieldRow = (label, value) => `
+    <div class="field-row">
+      <span class="field-label">${label}</span>
+      <span class="field-colon">:</span>
+      <span class="field-value">${esc(value)}</span>
+    </div>`;
+
+  clone.className = 'receipt-container';
+  clone.removeAttribute('aria-hidden');
+  clone.innerHTML = `
+    <header class="header">
+      <div class="logo-box">${logoSrc ? `<img src="${esc(logoSrc)}" alt="Alagappa Performing Arts Academy" crossorigin="anonymous">` : 'Alagappa Performing Arts Academy'}</div>
+      <div class="org-title">
+        <h1>ALAGAPPA</h1>
+        <h2>PERFORMING ARTS ACADEMY</h2>
+        <p>BHARATHANATYAM | CARNATIC VOCAL | NATTUVANGAM</p>
+      </div>
+      <div class="org-contact">${academyContact}</div>
+    </header>
+
+    <div class="receipt-heading"><h3>FEE RECEIPT</h3></div>
+    <div class="receipt-meta">
+      <div><span class="meta-label">Receipt No:</span> <strong>${esc(itemData.receiptNo)}</strong></div>
+      <div><span class="meta-label">Receipt Date:</span> <strong>${esc(receiptDate)}</strong></div>
+    </div>
+
+    <div class="details-grid">
+      <section class="card">
+        <div class="card-header">STUDENT &amp; COURSE DETAILS</div>
+        <div class="card-body">
+          ${fieldRow('Student Name *', itemData.studentName)}
+          ${fieldRow('Phone Number *', itemData.phone)}
+          ${fieldRow('Course Registered *', itemData.course)}
+          ${fieldRow('Academic Year *', itemData.academicYear)}
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header">PAYMENT INFORMATION</div>
+        <div class="card-body">
+          ${fieldRow('Amount Paid *', amountDisplay)}
+          ${fieldRow('Amount in Words', words)}
+          ${fieldRow('Payment Date *', itemData.paymentDate)}
+          ${fieldRow('Payment Mode *', itemData.paymentMode)}
+          ${fieldRow('TXN / UPI ID', transactionId)}
+          ${fieldRow('Installment Stage *', itemData.installmentStage)}
+        </div>
+      </section>
+    </div>
+
+    <div class="remarks-box">
+      <strong>Remarks &amp; Extra Declarations:</strong>
+      <span class="remarks-value">${esc(itemData.remarks || 'No Remarks')}</span>
+    </div>
+
+    <div class="notice-banner">
+      <div class="notice-icon">i</div>
+      <div><strong>Official Notice:</strong> This is a computer-generated fee receipt issued by Alagappa Performing Arts Academy. The payment details recorded herein are considered valid and no physical signature or seal is required.</div>
+    </div>
+
+    <footer class="footer-grid">
+      <div class="verification-group">
+        <div class="qr-box">${qrSvg}<div>Verified Slip</div></div>
+        <div class="system-meta">
+          <div><strong>Generated On:</strong> ${esc(generatedAt)}</div>
+          <div><strong>Secure Mode:</strong> Active System Gateway</div>
+        </div>
+      </div>
+      <div class="signature-box">
+        <div class="signature-space">${signatureSrc ? `<img src="${esc(signatureSrc)}" alt="Authorized Signature" crossorigin="anonymous">` : ''}</div>
+        <div class="signature-label">AUTHORIZED SIGNATURE</div>
+      </div>
+    </footer>
+    <div class="bottom-note">
+      <h4>THANK YOU!</h4>
+      <p>We appreciate your trust in Alagappa Performing Arts Academy. This receipt is a computer-generated record statement and does not require a physical signature stamp.</p>
+    </div>
+  `;
+
+  const templateStyle = document.createElement('style');
+  templateStyle.textContent = `
+    .receipt-container {
+      width: 2047px !important; max-width: 2047px !important; min-height: 1447px !important;
+      height: 1447px !important; padding: 42px 64px 28px !important; margin: 0 !important;
+      background: #fff !important; color: #1f2933 !important; border-radius: 0 !important;
+      box-shadow: none !important; overflow: hidden !important;
+      font-family: "Segoe UI", Arial, sans-serif !important; box-sizing: border-box !important;
+    }
+    .receipt-container * { box-sizing: border-box !important; }
+    .receipt-container .header {
+      display:flex !important; justify-content:space-between !important; align-items:center !important;
+      padding-bottom:18px !important; border-bottom:3px solid #c99a2e !important; gap:24px !important;
+      min-height:145px !important;
+    }
+    .receipt-container .logo-box {
+      width:250px !important; height:112px !important; flex:0 0 250px !important;
+      border:0 !important; border-radius:0 !important; display:flex !important;
+      align-items:center !important; justify-content:flex-start !important;
+      color:#52606d !important; font-size:14px !important;
+    }
+    .receipt-container .logo-box img { max-width:100% !important; max-height:100% !important; object-fit:contain !important; }
+    .receipt-container .org-title { text-align:center !important; flex:1 1 auto !important; }
+    .receipt-container .org-title h1 {
+      font-family:Georgia,serif !important; font-size:42px !important; line-height:1.08 !important;
+      color:#14365d !important; letter-spacing:1px !important;
+    }
+    .receipt-container .org-title h2 {
+      font-size:25px !important; font-weight:700 !important; color:#c99a2e !important;
+      margin-top:5px !important; letter-spacing:.5px !important;
+    }
+    .receipt-container .org-title p {
+      font-size:18px !important; color:#52606d !important; margin-top:7px !important;
+      letter-spacing:.4px !important;
+    }
+    .receipt-container .org-contact {
+      width:420px !important; flex:0 0 420px !important; font-size:18px !important;
+      color:#52606d !important; line-height:1.55 !important; border-left:1px solid #d9e2ec !important;
+      padding-left:25px !important;
+    }
+    .receipt-container .receipt-heading { text-align:center !important; margin:28px 0 18px !important; }
+    .receipt-container .receipt-heading h3 {
+      font-family:Arial,sans-serif !important; font-size:42px !important; font-weight:800 !important;
+      color:#14365d !important; letter-spacing:.5px !important;
+    }
+    .receipt-container .receipt-meta {
+      display:flex !important; justify-content:space-between !important; align-items:center !important;
+      font-size:22px !important; padding-bottom:14px !important; border-bottom:1px solid #d9e2ec !important;
+      margin-bottom:22px !important; color:#1f2933 !important;
+    }
+    .receipt-container .receipt-meta strong { color:#14365d !important; }
+    .receipt-container .meta-label { color:#52606d !important; }
+    .receipt-container .details-grid {
+      display:grid !important; grid-template-columns:1fr 1fr !important; gap:52px !important;
+      margin-bottom:22px !important;
+    }
+    .receipt-container .card {
+      border:2px solid #cbdced !important; border-radius:17px !important;
+      overflow:hidden !important; background:#fff !important; min-width:0 !important;
+      height:450px !important;
+    }
+    .receipt-container .card-header {
+      background:#eaf2fc !important; padding:18px 28px !important; font-size:28px !important;
+      font-weight:800 !important; color:#14365d !important; border:0 !important; letter-spacing:0 !important;
+    }
+    .receipt-container .card-body { padding:8px 28px !important; }
+    .receipt-container .field-row {
+      display:flex !important; align-items:center !important; padding:17px 0 !important;
+      border-bottom:1px solid #e0e6ed !important; font-size:21px !important; min-height:62px !important;
+      gap:0 !important;
+    }
+    .receipt-container .field-row:last-child { border-bottom:1px solid #e0e6ed !important; }
+    .receipt-container .field-label { width:35% !important; flex:0 0 35% !important; color:#52606d !important; }
+    .receipt-container .field-colon { width:3% !important; flex:0 0 3% !important; font-weight:700 !important; color:#1f2933 !important; }
+    .receipt-container .field-value {
+      width:62% !important; flex:0 0 62% !important; min-height:22px !important;
+      border:0 !important; color:#172f50 !important; font-weight:600 !important;
+      overflow-wrap:anywhere !important; white-space:normal !important;
+    }
+    .receipt-container .remarks-box {
+      border:2px solid #d9e2ec !important; border-left:12px solid #d5a91c !important;
+      border-radius:14px !important; padding:20px 28px !important; font-size:21px !important;
+      margin-bottom:20px !important; display:flex !important; align-items:center !important; gap:30px !important;
+      min-height:90px !important; background:#f7f9fc !important;
+    }
+    .receipt-container .remarks-box strong { color:#14365d !important; white-space:nowrap !important; }
+    .receipt-container .remarks-value { color:#1f2933 !important; }
+    .receipt-container .notice-banner {
+      background:#fffbeb !important; border:2px dashed #dcb52a !important; border-radius:15px !important;
+      padding:18px 28px !important; display:flex !important; align-items:center !important; gap:16px !important;
+      font-size:19px !important; line-height:1.45 !important; color:#42413d !important; margin-bottom:24px !important;
+      min-height:90px !important;
+    }
+    .receipt-container .notice-icon {
+      width:34px !important; height:34px !important; flex:0 0 34px !important; border-radius:50% !important;
+      background:#c99a2e !important; color:#fff !important; font-size:22px !important; font-weight:bold !important;
+      display:flex !important; align-items:center !important; justify-content:center !important;
+    }
+    .receipt-container .footer-grid {
+      display:flex !important; justify-content:space-between !important; align-items:flex-end !important;
+      padding-bottom:20px !important; border-bottom:1px solid #d9e2ec !important; gap:20px !important;
+      min-height:145px !important;
+    }
+    .receipt-container .verification-group { display:flex !important; align-items:center !important; gap:24px !important; }
+    .receipt-container .qr-box {
+      border:1px solid #d9e2ec !important; border-radius:8px !important; padding:14px 18px !important;
+      text-align:center !important; font-size:16px !important; color:#52606d !important; min-width:116px !important;
+    }
+    .receipt-container .qr-box svg { display:block !important; width:48px !important; height:48px !important; margin:0 auto 7px !important; }
+    .receipt-container .system-meta { font-size:19px !important; color:#52606d !important; line-height:1.8 !important; }
+    .receipt-container .signature-box { text-align:center !important; width:520px !important; flex:0 0 520px !important; }
+    .receipt-container .signature-space {
+      height:90px !important; border-bottom:1px solid #14365d !important; margin-bottom:8px !important;
+      display:flex !important; align-items:flex-end !important; justify-content:center !important;
+    }
+    .receipt-container .signature-space img { max-height:82px !important; max-width:100% !important; object-fit:contain !important; }
+    .receipt-container .signature-label {
+      font-size:21px !important; font-weight:700 !important; color:#14365d !important; letter-spacing:.4px !important;
+    }
+    .receipt-container .bottom-note { text-align:center !important; margin-top:18px !important; }
+    .receipt-container .bottom-note h4 {
+      color:#c99a2e !important; font-size:28px !important; letter-spacing:.8px !important; margin-bottom:7px !important;
+    }
+    .receipt-container .bottom-note p { font-size:17px !important; line-height:1.4 !important; color:#52606d !important; }
+  `;
+  document.head.appendChild(templateStyle);
+  clone.style.cssText = 'display:block!important;position:relative!important;width:2047px!important;height:1447px!important;min-height:1447px!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important;opacity:1!important;visibility:visible!important;transform:none!important;';
   host.appendChild(clone);
   document.body.appendChild(host);
+
 
   try {
     const images = Array.from(clone.querySelectorAll('img'));
@@ -4262,6 +4500,7 @@ async function captureReceiptCanvas(itemData) {
     host.remove();
     exportStyle.remove();
     exportOverride.remove();
+    if (typeof templateStyle !== 'undefined') templateStyle.remove();
   }
 }
 
